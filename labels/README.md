@@ -1,14 +1,14 @@
 # layered-district-labeling
 
-# 📍 District Labeling Logic
+# 📍 Neighborhood Analysis & Clustering System
 
-This folder defines and organizes the labeling logic used to assign semantic tags to urban districts in Berlin based on structured data.
+This repository implements a comprehensive neighborhood analysis system for Berlin that combines multiple urban data sources to generate semantic labels and cluster neighborhoods based on their characteristics.
 
 ---
 
 ## 🗺️ Scope of Analysis
 
-We are working with the **12 official districts (Bezirke) of Berlin**:
+We are working with **Berlin neighborhoods (Stadtteile)** aggregated from the **12 official districts (Bezirke)**:
 
 1. Mitte  
 2. Friedrichshain-Kreuzberg  
@@ -23,113 +23,138 @@ We are working with the **12 official districts (Bezirke) of Berlin**:
 11. Lichtenberg  
 12. Reinickendorf
 
-All labeling, scoring, and clustering logic is calibrated for these districts using Berlin-specific urban data.
+All analysis is performed at the neighborhood level within these districts using comprehensive Berlin urban data from 2020 onwards.
 
 ---
 
-## 🧠 Label Groups
+## 📊 Data Sources & Aggregations
 
-### 🟩 greenzones
-- `#green`: District has above-average green space or park count.
-- `#quiet`: Low population density and low crime.
-- `#spacious`: Significantly below-average population density.
+The system processes and aggregates data from multiple sources:
 
-### 🥂 sociallife
-- `#nightlife`: High concentration of bars or nightlife venues.
-- `#student_area`: High percentage of student population.
-- `#bar_hub`: Exceptionally high bar density.
+### 🔗 Input Datasets
+- **Crime Data**: Total cases, crime rates per 100k, severity weights
+- **Green Spaces**: Park and green area coverage (sqm)
+- **Healthcare**: Hospital count and bed availability
+- **Land Prices**: Standard land values per sqm
+- **Long-term Rental**: Rent prices, room counts, apartment sizes
+- **Population**: Demographic statistics
+- **Playgrounds**: Family-friendly infrastructure
+- **Regional Statistics**: Population density, forest/water/agriculture coverage
+- **Rental Statistics**: Median rent per m²
+- **Short-term Rentals**: Airbnb/short-term rental density and ratings
+- **Public Transport**: U-Bahn station accessibility
 
-### 💰 economy
-- `#affordable`: Below-average rent and cost of living.
-- `#upscale`: High rent and high income levels.
-- `#middleclass`: Balanced rent and income within the average range.
-
-### 🚇 mobility
-- `#good_public_transport`: Excellent access to public transport.
-- `#walkable`: High walkability score.
-- `#commuter_zone`: Long average commute times.
-
-### 🏡 lifestyle
-- `#family_friendly`: High school presence and family-friendly demographics.
-- `#historic`: Presence of historic sites or old architecture.
-
----
-
-## 🧮 Label Logic
-
-All label rules are **dynamic** unless otherwise stated, meaning they are computed regularly based on updated district data.
-
-Each rule compares district metrics to city-wide averages or thresholds (e.g., mean, standard deviation).
-
-Refer to `label_rules.py` for exact implementation.
+### 🧮 Aggregation Logic
+Each neighborhood receives aggregated metrics:
+- **Crime**: Sum of total cases, average crime rate and severity
+- **Green Space**: Total green area coverage
+- **Healthcare**: Hospital count and average bed capacity
+- **Economic**: Average land values and rental prices
+- **Demographics**: Population density and composition
+- **Infrastructure**: Public transport and recreation accessibility
 
 ---
 
-## 📊 Scoring Framework
+## 🏷️ Dynamic Hashtag System
 
-A **weighted scoring system** is used to complement the label logic and provide structured, quantitative evaluations of neighborhood features.
+### 🎯 Crime & Safety
+- `#LowCrime`: Average crime rate < 3,000 per 100k
+- `#HighCrime`: Average crime rate > 7,000 per 100k
 
-### 📍 Sub-Scores (0–100)
+### 🌳 Green Spaces & Environment
+- `#VeryGreen`: Total green area > 300,000 sqm
+- `#LowGreenSpace`: Total green area < 100,000 sqm
 
-Each neighborhood is evaluated across multiple domains:
+### 💰 Housing & Economics
+- `#Expensive`: Average rent > €1,500
+- `#Affordable`: Average rent < €800
 
-#### 🚇 Transportation Score
-- Distance to nearest U-Bahn/S-Bahn
-- Bus stop density
-- Bike lane coverage
-- Walkability index
+### 🚇 Transportation & Connectivity
+- `#WellConnected`: More than 5 U-Bahn stations
 
-#### 🎓 Education Score
-- Primary/secondary school density
-- School quality
-- Distance to universities
-- Availability of childcare
+### 🏨 Tourism & Short-term Rentals
+- `#AirbnbHotspot`: More than 200 short-term rental listings
 
-#### 🏥 Healthcare Score
-- Hospital and clinic proximity
-- Pharmacy access
-- Emergency services
+### 🏘️ Urban Density
+- `#HighDensity`: Population density > 100 per hectare
 
-#### 🌳 Recreation Score
-- Park area per capita
-- Sports facilities
-- Cultural and entertainment venues
-
-#### 🛡️ Safety Score
-- Crime rate (inverted)
-- Street lighting
-- Police proximity
-
-#### 🏘️ Housing Affordability Score
-- Rent-to-income ratios
-- Housing diversity
-- Short-term rental saturation
+### 👨‍👩‍👧‍👦 Family Life
+- `#FamilyFriendly`: Total playground area > 5,000 sqm
+- `#SpaciousHomes`: Average apartment size > 80 sqm
 
 ---
 
-## 🧬 Clustering Strategy
+## 🤖 Machine Learning Pipeline
 
-To tailor recommendations and labeling to real users, districts are clustered based on amenity scores and demographic profiles.
+### 1️⃣ Data Processing
+- Filters data to 2020+ for recent relevance
+- Aggregates metrics by neighborhood
+- Handles missing values through dropna()
 
-### 👥 Target Demographic Profiles
+### 2️⃣ Feature Engineering
+- Standardizes all numerical features using StandardScaler
+- Removes non-numeric columns (neighborhood names) from clustering
 
-| Group                | High Priority                                   | Medium Priority                        | Low Priority           |
-|---------------------|--------------------------------------------------|----------------------------------------|------------------------|
-| **Young Professionals (25–35)** | Transport, nightlife, co-working         | Healthcare, parks                      | Schools                |
-| **Families with Children (30–50)** | Schools, parks, safety, healthcare       | Transport, family services             | Nightlife              |
-| **Students (18–28)** | Transport, affordability, universities         | Recreation, food options               | Healthcare, schools    |
-| **Seniors (65+)**    | Healthcare, safety, transport accessibility     | Parks, shopping                        | Nightlife, schools     |
+### 3️⃣ Clustering Algorithm
+- **Algorithm**: K-Means clustering
+- **Clusters**: 4 distinct neighborhood types
+- **Random State**: 42 (for reproducibility)
 
-### 📈 Scoring Example
+### 4️⃣ Label Assignment
+- Dynamic hashtag generation based on threshold rules
+- Multi-label assignment (neighborhoods can have multiple tags)
+- Combines rule-based labeling with unsupervised clustering
+
+---
+
+## 📈 Output Format
+
+The system generates a comprehensive neighborhood profile:
 
 ```python
-# Example scoring formula for families
-family_score = (
-    0.25 * education_score +
-    0.20 * safety_score +
-    0.15 * parks_score +
-    0.15 * healthcare_score +
-    0.15 * transport_score +
-    0.10 * affordability_score
-)
+{
+    'neighborhood': 'Mitte',
+    'cluster': 2,
+    'hashtags_str': '#LowCrime, #Expensive, #WellConnected, #AirbnbHotspot'
+}
+```
 
+---
+
+## 🔍 Analysis Features
+
+### 📊 Clustering Visualization
+- Pair plot visualization of all features colored by cluster
+- KDE (Kernel Density Estimation) plots for feature distributions
+- Cluster relationship analysis
+
+### 📋 Comprehensive Metrics
+Each neighborhood is evaluated across:
+- **Safety**: Crime rates and severity
+- **Livability**: Green spaces and playgrounds
+- **Affordability**: Rent and land prices
+- **Connectivity**: Public transport access
+- **Tourism Impact**: Short-term rental saturation
+- **Urban Planning**: Population density and space utilization
+
+---
+
+## 🚀 Usage
+
+The system automatically:
+1. Processes and cleans multiple data sources
+2. Performs neighborhood-level aggregations
+3. Applies machine learning clustering
+4. Generates semantic hashtags
+5. Creates visualizations for analysis
+
+Perfect for urban planning, real estate analysis, and neighborhood recommendation systems.
+
+---
+
+## 🔧 Technical Stack
+
+- **Data Processing**: Pandas aggregation and merging
+- **Machine Learning**: Scikit-learn (KMeans, StandardScaler)
+- **Visualization**: Seaborn pair plots
+- **Time Scope**: 2020+ data for current relevance
