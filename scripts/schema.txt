@@ -1,0 +1,201 @@
+neighborhood
+|column_name |data_type        |
+|------------|-----------------|
+|neighborhood|character varying|
+|geometry    |jsonb            |
+|geometry_str|text             |
+
+crime_statistics
+|column_name       |data_type                  |
+|------------------|---------------------------|
+|id                |integer                    |
+|area_id           |character varying          |
+|locality          |character varying          |
+|neighborhood      |character varying          |
+|year              |integer                    |
+|crime_type_german |character varying          |
+|crime_type_english|character varying          |
+|category          |character varying          |
+|total_number_cases|integer                    |
+|frequency_100k    |numeric                    |
+|population_base   |integer                    |
+|severity_weight   |numeric                    |
+|created_at        |timestamp without time zone|
+|updated_at        |timestamp without time zone|
+
+regional_statistics
+|column_name                   |data_type        |
+|------------------------------|-----------------|
+|neighborhood                  |character varying|
+|year                          |smallint         |
+|inhabitants                   |integer          |
+|total_area_ha                 |integer          |
+|share_forest_water_agriculture|numeric          |
+|forest_area_ha                |integer          |
+|water_area_ha                 |integer          |
+|agriculture_area_ha           |integer          |
+|population_density_per_ha     |numeric          |
+|number_of_residences          |integer          |
+|living_space_per_resident_m2  |numeric          |
+
+
+ubahn
+|column_name |data_type        |
+|------------|-----------------|
+|station     |character varying|
+|line        |character varying|
+|latitude    |numeric          |
+|longitude   |numeric          |
+|postcode    |character varying|
+|neighborhood|character varying|
+|district    |character varying|
+
+
+short_time_listings
+|column_name                |data_type        |
+|---------------------------|-----------------|
+|id                         |bigint           |
+|host_id                    |bigint           |
+|neighborhood               |character varying|
+|district                   |character varying|
+|latitude                   |numeric          |
+|longitude                  |numeric          |
+|property_type              |character varying|
+|room_type                  |character varying|
+|accommodates               |integer          |
+|bedrooms                   |numeric          |
+|beds                       |numeric          |
+|bathrooms                  |numeric          |
+|is_shared                  |smallint         |
+|amenities                  |text             |
+|price                      |numeric          |
+|minimum_nights             |integer          |
+|maximum_nights             |integer          |
+|number_of_reviews          |integer          |
+|review_scores_rating       |numeric          |
+|review_scores_accuracy     |numeric          |
+|review_scores_cleanliness  |numeric          |
+|review_scores_checkin      |numeric          |
+|review_scores_communication|numeric          |
+|review_scores_location     |numeric          |
+|review_scores_value        |numeric          |
+|reviews_per_month          |numeric          |
+|geometry                   |jsonb            |
+
+
+
+neighborhood_pop_stat
+|column_name               |data_type        |
+|--------------------------|-----------------|
+|district                  |character varying|
+|male                      |integer          |
+|female                    |integer          |
+|germans                   |integer          |
+|foreigners                |integer          |
+|single                    |integer          |
+|married                   |integer          |
+|widowed                   |integer          |
+|divorced                  |integer          |
+|civil_partnership         |integer          |
+|evangelische_kirchen      |integer          |
+|römisch_katholische_kirche|integer          |
+|religion_other_or_none    |integer          |
+|0-6                       |integer          |
+|6-15                      |integer          |
+|15-18                     |integer          |
+|18-27                     |integer          |
+|27-45                     |integer          |
+|45-55                     |integer          |
+|55-65                     |integer          |
+|65+                       |integer          |
+
+
+land_prices
+|column_name                |data_type        |
+|---------------------------|-----------------|
+|neighborhood               |character varying|
+|standard_land_value_per_sqm|double precision |
+|typical_land_use_type      |character varying|
+|typical_floor_space_ratio  |numeric          |
+|land_use_category          |character varying|
+|year                       |integer          |
+
+
+
+playgrounds
+|column_name         |data_type        |
+|--------------------|-----------------|
+|technical_id        |character varying|
+|key                 |character varying|
+|object_number       |character varying|
+|district            |character varying|
+|neighborhood        |character varying|
+|green_area_type     |character varying|
+|playground_name     |character varying|
+|playground_suffix   |character varying|
+|year_built          |double precision |
+|last_renovation_year|double precision |
+|area_sqm            |double precision |
+|dedication          |character varying|
+|planning_area_number|double precision |
+|planning_area_name  |character varying|
+|net_play_area_sqm   |double precision |
+|full_address        |character varying|
+|latitude            |numeric          |
+|longitude           |numeric          |
+
+
+rent_stats_per_neighborhood
+|column_name           |data_type        |
+|----------------------|-----------------|
+|neighborhood          |character varying|
+|median_net_rent_per_m2|numeric          |
+|number_of_cases       |integer          |
+|mean_net_rent_per_m2  |numeric          |
+|year                  |smallint         |
+
+
+rent_stats_per_street
+|column_name           |data_type        |
+|----------------------|-----------------|
+|neighborhood          |character varying|
+|street_name           |character varying|
+|median_net_rent_per_m2|numeric          |
+|number_of_cases       |integer          |
+|mean_net_rent_per_m2  |numeric          |
+|year                  |smallint         |
+|street_id             |integer          |
+
+
+rent_stats_per_street_kai
+|column_name           |data_type        |
+|----------------------|-----------------|
+|neighborhood          |character varying|
+|street_name           |character varying|
+|median_net_rent_per_m2|numeric          |
+|number_of_cases       |integer          |
+|mean_net_rent_per_m2  |numeric          |
+|year                  |smallint         |
+|street_id             |integer          |
+
+
+green_spaces
+|column_name         |data_type        |
+|--------------------|-----------------|
+|technical_id        |character varying|
+|key                 |character varying|
+|object_number       |character varying|
+|neighborhood        |character varying|
+|locality            |character varying|
+|type_of_green_space |character varying|
+|green_space_name    |character varying|
+|name_extension      |character varying|
+|year_built          |integer          |
+|last_renovation_year|integer          |
+|size_sqm            |double precision |
+|dedication          |character varying|
+|planning_area_number|double precision |
+|planning_area_name  |character varying|
+|address1            |character varying|
+|longitude           |numeric          |
+|latitude            |numeric          |

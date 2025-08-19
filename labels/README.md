@@ -62,8 +62,20 @@ Each neighborhood receives aggregated metrics:
 - `#HighCrime`: Average crime rate > 7,000 per 100k
 
 ### 🌳 Green Spaces & Environment
-- `#VeryGreen`: Total green area > 300,000 sqm
-- `#LowGreenSpace`: Total green area < 100,000 sqm
+- **Maintenance Quality**:
+  - `#well-maintained`: Above median maintenance score
+  - `#needs-attention`: Below 70% of median maintenance score
+
+- **Park Size**:
+  - `#large-park`: Above median average park size
+
+- **Space Availability**:
+  - `#spacious`: Above median green space per capita
+  - `#crowded`: Below 50% of median green space per capita
+
+- **Quantity**:
+  - `#many-parks`: Above median number of green spaces
+
 
 ### 💰 Housing & Economics
 - `#Expensive`: Average rent > €1,500
