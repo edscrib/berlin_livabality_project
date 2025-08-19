@@ -68,7 +68,7 @@ class ResultAggregator:
     def aggregate(self) -> pd.DataFrame:
         """Combine all segmentation results into final output"""
         if not self.results:
-            return pd.DataFrame(columns=['table_name', 'neighborhood', 'segments'])
+            return pd.DataFrame(columns=['table_name', 'neighborhood', 'hashtags'])
             
         # Convert list of dicts to DataFrame
         combined = []
@@ -77,7 +77,7 @@ class ResultAggregator:
                 combined.append({
                     'table_name': name,
                     'neighborhood': neighborhood,
-                    'segments': ','.join(segments)
+                    'hashtags': ','.join(segments)
                 })
         
         return pd.DataFrame(combined)

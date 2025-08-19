@@ -78,7 +78,7 @@ class SegmentationOrchestrator:
         
     def _store_results(self, results: pd.DataFrame):
         """Store results in database using shared engine"""
-        results.to_sql('neighborhood_segments', self.engine,
+        results.to_sql('neighborhood_tags', self.engine,
                       if_exists='replace', index=False)
         
     def heatmap(self, data: pd.DataFrame, title: str, save_path: str):
@@ -106,10 +106,10 @@ class SegmentationOrchestrator:
             G.add_node(row['neighborhood'], 
                        type='neighborhood',
                        size=800)
-            G.add_node(row['segments'], 
+            G.add_node(row['hashtags'], 
                        type='tag',
                        size=600)
-            G.add_edge(row['neighborhood'], row['segments'])
+            G.add_edge(row['neighborhood'], row['hashtags'])
                 
         # Improved layout algorithm
         pos = nx.spring_layout(G, k=0.5, iterations=50, seed=42)
@@ -192,16 +192,16 @@ class SegmentationOrchestrator:
 
                 df = results[results['table_name']==table_name].copy()
 
-                df['segments'] = df['segments'].str.split(',')           
+                df['hashtags'] = df['hashtags'].str.split(',')           
                 
                 # 2. Neighborhood Tag Heatmap
                 plt.figure(figsize=(10, 8))
                 
                 # Create a matrix of tags per neighborhood
-                tags_expanded = df.explode('segments')
+                tags_expanded = df.explode('hashtags')
                 heatmap_data = pd.crosstab(
                     tags_expanded['neighborhood'],
-                    tags_expanded['segments']
+                    tags_expanded['hashtags']
                 )
                 self.heatmap (heatmap_data, "Neighborhood Segment Tags", neighborhood_tags_heatmap_path)
 

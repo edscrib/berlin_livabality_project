@@ -119,17 +119,22 @@ Each neighborhood receives aggregated metrics:
 
 ---
 
-## 📈 Output Format
+## 📈 Components Output Format
 
-The system generates a comprehensive neighborhood profile:
+Each component segmentation function return the dictionary of similar structure:
 
 ```python
 {
     'neighborhood': 'Mitte',
-    'cluster': 2,
-    'hashtags_str': '#LowCrime, #Expensive, #WellConnected, #AirbnbHotspot'
+    'hashtags': ['#low-crime', '#expensive', '#well-connected', '#airbnb-hotspot']
 }
 ```
+
+## 📈 System Output Format
+System should be able to save its complete results of all components into neighborhood_tags table with the following columns
+- table_name
+- neighborhood
+- hashtags
 
 ---
 
