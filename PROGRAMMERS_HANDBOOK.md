@@ -138,6 +138,7 @@ Create [`schema.md`](segmentation/green_spaces/schema.md:1) with:
 - `neighborhood_id`: Foreign key to neighborhoods
 - `metric_1`: Description
 - `metric_2`: Description
+```
 
 ## Data Relationships
 ```mermaid
@@ -149,7 +150,7 @@ erDiagram
 | Field | Type | Description | Example |
 |-------|------|-------------|---------|
 | metric_1 | numeric | Description | 42 |
-```
+
 
 ### Step 3: Implement Data Loader
 
