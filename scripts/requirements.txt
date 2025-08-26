@@ -42,5 +42,9 @@ logging  # Standard library, no need to install
 
 # AI
 google-generativeai #For Gemini
-
+langchain>=0.3.0
+langchain-core>=0.3.0
+langchain-community>=0.3.0
+langchain-google-genai>=0.3.0
+pydantic>=2.0.0
 
