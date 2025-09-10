@@ -1,0 +1,11 @@
+district,num_universities,total_enrollment,min_founded,#higher_education_hub,#student_life,#prestigious_university,#historic_university
+Charlottenburg-Wilmersdorf,9,77696,1710,True,True,False,True
+Friedrichshain-Kreuzberg,2,261,2011,True,False,False,False
+Lichtenberg,2,2651,1991,True,False,False,False
+Marzahn-Hellersdorf,1,4353,1971,False,False,False,False
+Mitte,13,41544,1809,True,True,True,True
+Neukölln,1,518,2002,False,False,False,False
+Pankow,2,943,1946,True,False,False,False
+Steglitz-Zehlendorf,3,39909,1948,True,True,True,False
+Tempelhof-Schöneberg,1,12246,1971,False,False,False,False
+Treptow-Köpenick,2,7389,1998,True,False,False,False

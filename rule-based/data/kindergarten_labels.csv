@@ -1,0 +1,13 @@
+district,num_kindergartens,total_capacity,#family_friendly,#childcare_accessible,public_share,private_share,#public_childcare,#private_childcare
+Charlottenburg-Wilmersdorf,190,1088.0,True,False,60,25,True,True
+Friedrichshain-Kreuzberg,173,816.0,True,False,55,18,True,True
+Lichtenberg,100,2626.0,False,True,65,10,True,True
+Marzahn-Hellersdorf,64,590.0,False,False,53,14,True,True
+Mitte,197,1200.0,True,False,61,26,True,True
+Neukölln,119,2362.0,False,False,62,9,True,True
+Pankow,187,760.0,True,False,78,32,True,True
+Reinickendorf,105,158.0,False,False,58,16,True,True
+Spandau,63,534.0,False,False,50,11,True,True
+Steglitz-Zehlendorf,129,1042.0,False,False,61,18,True,True
+Tempelhof-Schöneberg,216,3206.0,True,True,61,15,True,True
+Treptow-Köpenick,119,3326.0,False,True,52,15,True,True
