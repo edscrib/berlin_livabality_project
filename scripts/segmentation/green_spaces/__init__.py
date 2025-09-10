@@ -4,7 +4,7 @@ from .rule_based_segmenter import GreenSpacesRuleBasedSegmenter
 from .ml_segmenter import GreenSpacesMlSegmenter
 from .gemini_segmenter import GreenSpacesGeminiSegmenter
 from .rag_segmenter import  GreenSpacesRagSegmenter
-
+from .react_segmenter import GreenSpacesReactSegmenter
 __all__ = [
     'GreenSpacesDataLoader',
     'GreenSpacesFeatureProcessor',
@@ -12,5 +12,6 @@ __all__ = [
     'GreenSpacesRuleBasedSegmenter',
     'GreenSpacesMlSegmenter',
     'GreenSpacesGeminiSegmenter',
-    'GreenSpacesRagSegmenter'
+    'GreenSpacesRagSegmenter',
+    'GreenSpacesReactSegmenter'
 ]

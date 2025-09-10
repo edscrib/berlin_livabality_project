@@ -1,0 +1,15 @@
+#Idea for Label Groups & Categories (Hospital Accessibility)
+
+##- healthcare_friendly_area
+→ High hospital density and/or high bed capacity per neighborhood.
+Parameters: Beds per 1,000 residents, ≥ 2 hospitals in neighborhood.
+Source Fields: Beds in the hospital
+
+##- hospital_nextdoor
+→ Nearest hospital within 1 km of neighborhood centroid.
+Parameters: Nearest Hospital Distance: average/median linear distance to nearest hospital.
+Source Fields: Distance (linear distance)
+
+##- specialized_care_available
+→ At least one hospital in neighborhood with the keyword: Charité, Universitätsmedizin, Psychiatrisch.
+Source Fields: Name and place

@@ -47,9 +47,9 @@ The module generates the following tags for neighborhoods based on their green s
 - Good for incorporating expert knowledge
 
 #### Gemini-Powered
-- Uses clustering combined with LLM analysis
-- Generates descriptive tags based on cluster characteristics
-- Adaptable to different clustering configurations
+- Uses actual neighborhood data values with LLM analysis
+- Generates descriptive tags based on individual neighborhood characteristics
+- Provides neighborhood-specific insights without clustering
 
 ## 📊 Usage
 ```python

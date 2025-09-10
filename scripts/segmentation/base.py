@@ -1,11 +1,16 @@
 from abc import ABC, abstractmethod
-from typing import Dict, List
+from typing import Dict, List, Optional
 import pandas as pd
-from sklearn.cluster import KMeans
-from sklearn.preprocessing import StandardScaler
 import google.generativeai as genai
 import os
 import re
+
+# import json
+# from langchain.output_parsers import PydanticOutputParser
+# from langchain.prompts import ChatPromptTemplate
+# from langchain.schema import HumanMessage, SystemMessage
+# from langchain.schema.runnable.config import RunnableConfig
+# from langchain.pydantic_v1 import BaseModel, Field
 
 class DataLoader(ABC):
     """Base class for loading data from different sources"""
@@ -116,17 +121,25 @@ class MessageBus:
             message = AgentMessage(sender, content)
             self.agents[recipient].receive_message(message)
 
+
+# class TagsResponse(BaseModel):
+#     """Pydantic model for Gemini report"""
+#     neighborhood: str = Field(description="Name of the neighborhood")
+#     tags: List[str] = Field(description="List of generated hashtags")
+#     summary: Optional[str] = Field(default=None, description="Summary of the analysis")
+
 class GeminiSegmentationStrategy(SegmentationStrategy):
     """Base class for Gemini-powered segmentation strategies"""
     
     def __init__(self, n_clusters=3):
-        self.n_clusters = n_clusters
-        self.model = KMeans(n_clusters=n_clusters, random_state=42)
-        self.scaler = StandardScaler()
+        self.llm = self._initialize_gemini_llm()
+    
+    def _initialize_gemini_llm(self):
+        """Initialize and return Gemini LLM instance"""
         api_key = self.get_api_key()
         # Configure Gemini
         genai.configure(api_key=api_key)
-        self.llm = genai.GenerativeModel('gemini-2.5-flash-lite')
+        return genai.GenerativeModel('gemini-2.5-flash-lite')
 
     def get_api_key(self):
         api_key = os.getenv("GEMINI_API_KEY")
@@ -151,8 +164,20 @@ class GeminiSegmentationStrategy(SegmentationStrategy):
         """Get tags from Gemini"""
         try:
             response = self.llm.generate_content(prompt)
+            
+            # parser = PydanticOutputParser(pydantic_object=TagsResponse)
+            # response = parser.parse(response.text)
+            # if not response.tags:
+            #     return ["#cluster-fallback"]
+            # return response.tags
+
             tags = response.text.strip().lower().split(",")
             return [self._normalize_tag(tag) for tag in tags]
         except Exception as e:
             print(f"Gemini error: {e}")
             return ["#cluster-fallback"]
+
+    def _get_fallback_tags(self, features: pd.DataFrame) -> Dict[str, List[str]]:
+        """Fallback tags if agent fails"""
+        return {row['neighborhood']: ["#analysis-failed"] for _, row in features.iterrows()}
+    
