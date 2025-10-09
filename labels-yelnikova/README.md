@@ -87,7 +87,8 @@ All tags discussed in this section (`#daily_convenience`, `#highly_convenient`, 
 * **Scoring System**: A district receives **1 point** for each amenity category (banks, post offices, supermarkets) where its density of services is significantly above the city-wide average, using the same scaled threshold logic as the transport hubs. This creates a score from 0 to 3 for each district.
 
 * **Tagging Hierarchy**: Based on the score, districts are assigned one of the following tags:
-    * **`#daily_convenience` (Score: 1 point)**: Assigned to districts that are a hub for **at least one** of the three amenity categories.
-    * **`#highly_convenient` (Score: 2-3 points)**: Assigned to districts that are hubs for **at least two** of the three amenity categories.
+    * **`#daily_convenience` (Score: 2 point)**: Assigned to districts that are a hub for **two** of the three amenity categories.
+    * **`#highly_convenient` (Score: 3 points)**: Assigned to districts that are hubs for **three** of the three amenity categories.
     * **`#commercial_hotspot` (Score: 3 points + Mall)**: This top-tier tag is assigned only to districts that are hubs for **all three** amenity categories **AND** have at least one shopping mall.
+      
     *Note: The final check for a shopping mall will be implemented once the `malls` dataset is complete.*
