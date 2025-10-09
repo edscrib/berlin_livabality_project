@@ -50,3 +50,31 @@ The list below shows the tables (marked in red on the diagram) that are required
 * **`museums`**: required for the `#cultural_hub` label.
 
 ## 3. Preliminary Parameter Selection Ideas
+
+## Methodology
+
+### 1. Area Coefficient Calculation
+
+To account for significant differences in the geographical size of the districts, a normalization coefficient was calculated.
+
+1.  **Area Calculation**: The area of each district was calculated in square kilometers (km²) using its geospatial data.
+2.  **Average Area**: The average area of all districts was determined.
+3.  **Coefficient Assignment**: Each district was assigned an `area_coefficient` based on the following formula:
+
+    $$
+    \text{Coefficient}_{\text{district}} = \frac{\text{Area}_{\text{district}}}{\text{Area}_{\text{average}}}
+    $$
+
+This coefficient represents how much larger or smaller a district is compared to the average. It is used to create a scaled, fair threshold for evaluating metrics like the number of transport stops.
+
+### 2. Transport Hub Logic
+
+All tags discussed in this section (`#public_transport_hub`, `#bus_tram_hub`, `#uban_hub`) are part of the **Mobility** category in the overall tag taxonomy. A hierarchical logic was established to identify and assign these tags based on the quality of a district's public transport infrastructure.
+
+1.  **Hub Identification Rule**: A district is considered a "hub" for a specific transport type if its total number of stops/stations exceeds a dynamically scaled threshold. The rule is:
+    **`Actual Count > (Average Count × Area Coefficient)`**
+
+2.  **Tagging Hierarchy**: To avoid redundancy, the following hierarchy will be applied:
+    * **`#public_transport_hub`**: Assigned only if a district meets the hub criteria for **both** bus/tram **AND** U-Bahn networks.
+    * **`#bus_tram_hub` / `#uban_hub`**: These more specific tags are assigned only if a district qualifies as a hub for one transport type, but not both. A district tagged as `#public_transport_hub` will not receive these secondary tags.
+3.  **Current Implementation Status**: The script located at `labels-yelnikova/script_transport.ipynb` currently calculates the district area coefficients and filters the data according to the hub identification rule. However, it does not yet implement the final tagging hierarchy to check for and prevent the assignment of redundant tags.
