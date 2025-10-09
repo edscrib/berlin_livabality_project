@@ -69,7 +69,7 @@ This coefficient represents how much larger or smaller a district is compared to
 
 ### 2. Transport Hub Logic
 
-A hierarchical logic was established to identify and tag districts based on the quality of their public transport infrastructure.
+All tags discussed in this section (`#public_transport_hub`, `#bus_tram_hub`, `#uban_hub`) are part of the **Mobility** category in the overall tag taxonomy. A hierarchical logic was established to identify and assign these tags based on the quality of a district's public transport infrastructure.
 
 1.  **Hub Identification Rule**: A district is considered a "hub" for a specific transport type if its total number of stops/stations exceeds a dynamically scaled threshold. The rule is:
     **`Actual Count > (Average Count × Area Coefficient)`**
