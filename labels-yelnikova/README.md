@@ -92,3 +92,5 @@ All tags discussed in this section (`#daily_convenience`, `#highly_convenient`, 
     * **`#commercial_hotspot` (Score: 3 points + Mall)**: This top-tier tag is assigned only to districts that are hubs for **all three** amenity categories **AND** have at least one shopping mall.
       
     *Note: The final check for a shopping mall will be implemented once the `malls` dataset is complete.*
+
+**Current Implementation Status**: The script located at `labels-yelnikova/script_accesebility.ipynb` currently calculates the amenity score for each district based on banks, post offices, and supermarkets. It then assigns the `#daily_convenience` (score of 2) and `#highly_convenient` (score of 3) tags. However, it does not yet include the final check for shopping malls required to assign the `#commercial_hotspot` tag.
