@@ -16,10 +16,10 @@ Below is the agreed-upon set of labels, grouped into logical categories.
 #green, #quiet, #spacious, #waterside
 
 ### #mobility:
-#public_transport_hub, #walkable, #commuter_zone, #bike_friendly, #car_friendly
+#public_transport_hub, #bus_tram_hub, #uban_hub, #commuter_zone, #bike_friendly, #car_friendly
 
 ### #amenities:
-#healthcare, #shopping, #sports_facilities
+#healthcare, #sports_facilities, #daily_convenience, #highly_convenient, #commercial_hotspot
 
 ### #safety:
 #safe, #dangerous
@@ -67,7 +67,7 @@ To account for significant differences in the geographical size of the districts
 
 This coefficient represents how much larger or smaller a district is compared to the average. It is used to create a scaled, fair threshold for evaluating metrics like the number of transport stops.
 
-### 2. Transport Hub Logic
+### 2. Transport Hub Tagging Logic
 
 All tags discussed in this section (`#public_transport_hub`, `#bus_tram_hub`, `#uban_hub`) are part of the **Mobility** category in the overall tag taxonomy. A hierarchical logic was established to identify and assign these tags based on the quality of a district's public transport infrastructure.
 
@@ -78,3 +78,16 @@ All tags discussed in this section (`#public_transport_hub`, `#bus_tram_hub`, `#
     * **`#public_transport_hub`**: Assigned only if a district meets the hub criteria for **both** bus/tram **AND** U-Bahn networks.
     * **`#bus_tram_hub` / `#uban_hub`**: These more specific tags are assigned only if a district qualifies as a hub for one transport type, but not both. A district tagged as `#public_transport_hub` will not receive these secondary tags.
 3.  **Current Implementation Status**: The script located at `labels-yelnikova/script_transport.ipynb` currently calculates the district area coefficients and filters the data according to the hub identification rule. However, it does not yet implement the final tagging hierarchy to check for and prevent the assignment of redundant tags.
+
+---
+### 3. Accessibility Tagging Logic
+
+All tags discussed in this section (`#daily_convenience`, `#highly_convenient`, `#commercial_hotspot`) are part of the **Amenities** category in the overall tag taxonomy. This logic uses a scoring system to measure the convenience of districts based on key local services.
+
+* **Scoring System**: A district receives **1 point** for each amenity category (banks, post offices, supermarkets) where its density of services is significantly above the city-wide average, using the same scaled threshold logic as the transport hubs. This creates a score from 0 to 3 for each district.
+
+* **Tagging Hierarchy**: Based on the score, districts are assigned one of the following tags:
+    * **`#daily_convenience` (Score: 1 point)**: Assigned to districts that are a hub for **at least one** of the three amenity categories.
+    * **`#highly_convenient` (Score: 2-3 points)**: Assigned to districts that are hubs for **at least two** of the three amenity categories.
+    * **`#commercial_hotspot` (Score: 3 points + Mall)**: This top-tier tag is assigned only to districts that are hubs for **all three** amenity categories **AND** have at least one shopping mall.
+    *Note: The final check for a shopping mall will be implemented once the `malls` dataset is complete.*
