@@ -1,4 +1,4 @@
-
+In general, great work! I just want to remind you that any hashtag we create should be **very specific**. You should be able to understand what it means just by looking at it. We try to avoid overly general hashtags like #healthy or #sporty because they aren’t fully transparent. Ideally, when you look at a hashtag, you should understand almost immediately what it means and, if possible, what kind of calculation or metric was used to assign it.  
 
 
 
