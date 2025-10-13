@@ -1,1 +1,102 @@
+# 🏙️ District Labeling — Initial Label & Category Definition
 
+**Parent Task:** Layered District Labeling — Define Labels & Build Rule Logic  
+**Epic:** EPIC 2 — Data Foundation & Frontend Context  
+**Branch:** `district-labeling-step1-SerhiiSotnichenko`  
+
+---
+
+## 🎯 Objectives
+- Review district-related tables in the database.  
+- Define initial **label categories** and **labels** for Berlin districts.  
+- Map each label group to its data sources (tables).  
+- Draft preliminary logic (parameters/thresholds) for future rule definitions.
+
+---
+
+## 📁 Database Overview
+Main district-related tables reviewed:
+
+`banks`, `bus_tram_stops`, `crime_statistics`, `districts`, `districts_pop_stat`,  
+`hospitals`, `kindergartens`, `land_prices`, `long_term_listings`,  
+`milieuschutz_protection_zones`, `parks`, `pharmacies`, `playgrounds`,  
+`pools`, `regional_statistics`, `rent_stats_per_neighborhood`,  
+`schools`, `short_term_listings`, `ubahn`, `universities`,  
+`venues`, `vet_clinics`, `social_clubs_activities`, `post_offices`.
+
+---
+
+## 💼 Category 1 — Economy & Real Estate
+
+| Label | Description | Main Tables | Preliminary Logic |
+|--------|--------------|--------------|-------------------|
+| `#affordable` | Districts with below-average rent and land prices | `rent_stats_per_neighborhood`, `long_term_listings` | |
+| `#middleclass` | Balanced rent prices and moderate land costs | `rent_stats_per_neighborhood`, `land_prices` |  |
+| `#upscale` | High-income or luxury real estate zones | `land_prices`, `rent_stats_per_neighborhood` | |
+| `#touristic` | High density of short-term rentals | `short_term_listings`, `venues` |  |
+
+---
+
+## 🎭 Category 2 — Community & Lifestyle
+
+| Label | Description | Main Tables | Preliminary Logic |
+|--------|--------------|--------------|-------------------|
+| `#nightlife` | Lively area with many bars, clubs, and restaurants | `venues`, `social_clubs_activities` |  |
+| `#student_hub` | Concentration of students and universities | `universities`, `rent_stats_per_neighborhood` | |
+| `#foodie` | High concentration of restaurants, cafes, and markets | `venues` |  |
+| `#cultural_hub` | Cultural density: museums, galleries, art spaces | `venues`, `social_clubs_activities` | |
+| `#historic` | Districts with heritage sites or protected buildings | `venues`, `milieuschutz_protection_zones` | |
+| `#creative_scene` | Coworking and artistic community areas | `venues`, `social_clubs_activities` |  |
+| `#family_friendly` | Safe and calm areas with parks, schools, playgrounds | `schools`, `parks`, `playgrounds`, `venues` | |
+| `#pet_friendly` | Pet services and open spaces | `vet_clinics`, `parks`, `social_clubs_activities` |  |
+| `#safe` | Low crime rate districts | `crime_statistics` |  |
+
+---
+
+## 🌳 Category 3 — Green & Environment
+
+| Label | Description | Main Tables | Preliminary Logic |
+|--------|--------------|--------------|-------------------|
+| `#green` | High park and playground density | `parks`, `playgrounds`, `districts` | |
+| `#quiet` | Low density of venues and transport (calm area) | `bus_tram_stops`, `venues` |  |
+| `#spacious` | Large open spaces and low population density | `districts_pop_stat`, `parks` |  |
+| `#waterside` | Near lakes, rivers, or canals | | |
+| `#healthy` | The #healthy tag is assigned only to those districts that meet multiple criteria simultaneously(#green, #quiet). This makes it highly prestigious and significant. |  |  |
+
+---
+
+## 🚇 Category 4 — Mobility & Accessibility
+
+| Label | Description | Main Tables | Preliminary Logic |
+|--------|--------------|--------------|-------------------|
+| `#bike_friendly` | High number of bike paths and bike stations | `venues` | |
+| `#car_friendly` | Characterized by infrastructure that makes private vehicle use convenient. This typically includes better availability of public parking and easy access to major highways or arterial roads. | `parking (Note: This table is not yet in the database)` |  |
+| `#public_transport_hub` |  A top-tier connection point where multiple modes of public transport (e.g., U-Bahn, Bus, Tram) intersect, offering excellent connectivity across the city. This tag identifies the best-connected districts.| `ubahn`, `bus_tram_stops` | `A district receives this tag only if it qualifies as a hub for both bus/tram AND U-Bahn networks simultaneously. The rule for each is: Actual Count > (Average Count × Area Coefficient).` |
+| `#uban_hub` |  A district with a significantly high density of U-Bahn stations, characterized by excellent subway access and often the intersection of multiple lines for easy transfers.| `ubahn` | `A district receives this tag if its uban_station_count > (average_station_count × area_coefficient), but it does not also qualify as a #bus_tram_hub.` |
+| `#bus_tram_hub` | A district with a significantly high density of bus and tram stops, serving as a key interchange for numerous surface-level transport lines. | `bus_tram_stops` | `A district receives this tag if its bus_tram_stop_count > (average_stop_count × area_coefficient), but it does not also qualify as an #uban_hub.` |
+| `#commuter_zone` | Describes a residential district, often on the outskirts, that offers excellent and fast transport connections (e.g., via S-Bahn, Regionalbahn, or highway) to the city center. It's ideal for commuters who work centrally but prefer to live in a quieter area.|  | |
+| `#remote` | Identifies a district that is not only geographically distant but also poorly connected to the city center. Travel to and from the area is generally inconvenient and time-consuming due to a lack of fast or frequent transport links. |  |  |
+
+---
+
+## 🏥 Category 5 — Amenities & Services
+
+| Label | Description | Main Tables | Preliminary Logic |
+|--------|--------------|--------------|-------------------|
+| `#sporty` | Many gyms, pools, and sports facilities | `pools`, `social_clubs_activities`, `gyms` | `num_sport_facilities / km² > avg_city`, `num_sport_facilities / population > avg_city` |
+| `#healthcare` | Describes the quality and availability of medical infrastructure in the district. This tag indicates how easy it is for residents to access a wide range of healthcare services, from routine check-ups to specialized and emergency care.| `hospitals`, `pharmacies`, `dental_clinics`, `praxises (Note: This table is not in the database)`| |
+| `#daily_convenience` |  Assigned to districts that offer a good level of convenience for everyday life by being well-serviced in at least two key amenity categories. | `banks`, `post_offices`, `supermarkts` |  `A district receives this tag if it achieves an amenity score of exactly 2. A district gets 1 point for each category (banks, post offices, supermarkets) where its Actual Count > (Average Count × Area Coefficient).`|
+| `#highly_convenient` | Identifies districts that are exceptionally well-serviced across all essential amenity categories, making daily life extremely convenient for residents. To avoid redundancy, this tag is not assigned if the district also qualifies as a #commercial_hotspot.|  `banks`, `post_offices`, `supermarkts`  | `A district receives this tag if it achieves an amenity score of exactly 3, meaning it is a hub for all three categories (banks, post offices, and supermarkets).` |
+| `#commercial_hotspot` | This top-tier tag is for districts that are major commercial and retail centers, attracting visitors from across the city for shopping and services. This tag is hierarchical and supersedes the #highly_convenient tag. | `malls`, `banks`, `post_offices`, `supermarkts` | `A district receives this tag only if it achieves an amenity score of 3 AND has at least one shopping mall within its boundaries. Note: The final check for a shopping mall will be implemented once the malls dataset is complete.` |
+
+---
+
+
+
+---
+
+## 🧩 Next Steps
+- Aggregate and compute metrics per district.  
+- Validate availability and completeness of required data.  
+- Write SQL/Python transformations to assign each label.  
+- Prepare `district_labels` table structure.  
