@@ -33,7 +33,7 @@ Main district-related tables reviewed:
 | `#affordable` | Districts with below-average rent and land prices | `rent_stats_per_neighborhood`, `long_term_listings` | |
 | `#middleclass` | Balanced rent prices and moderate land costs | `rent_stats_per_neighborhood`, `land_prices` |  |
 | `#upscale` | High-income or luxury real estate zones | `land_prices`, `rent_stats_per_neighborhood` | |
-| `#touristic` | High density of short-term rentals | `short_term_listings`, `venues` |  |
+
 
 ---
 
@@ -46,6 +46,7 @@ Main district-related tables reviewed:
 | `#foodie` | High concentration of restaurants, cafes, and markets | `venues` |  |
 | `#cultural_hub` | Cultural density: museums, galleries, art spaces | `venues`, `social_clubs_activities` | |
 | `#historic` | Districts with heritage sites or protected buildings | `venues`, `milieuschutz_protection_zones` | |
+| `#touristic` | High density of short-term rentals | `short_term_listings`, `venues` |  |
 | `#creative_scene` | Coworking and artistic community areas | `venues`, `social_clubs_activities` |  |
 | `#family_friendly` | Safe and calm areas with parks, schools, playgrounds | `schools`, `parks`, `playgrounds`, `venues` | |
 | `#pet_friendly` | Pet services and open spaces | `vet_clinics`, `parks`, `social_clubs_activities` |  |
