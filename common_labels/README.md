@@ -30,9 +30,9 @@ Main district-related tables reviewed:
 
 | Label | Description | Main Tables | Preliminary Logic |
 |--------|--------------|--------------|-------------------|
-| `#affordable` | Districts with below-average rent and land prices | `rent_stats_per_neighborhood`, `long_term_listings` | |
-| `#middleclass` | Balanced rent prices and moderate land costs | `rent_stats_per_neighborhood`, `land_prices` |  |
-| `#upscale` | High-income or luxury real estate zones | `land_prices`, `rent_stats_per_neighborhood` | |
+| `#affordable_rent` | Districts with below-average rent | `rent_stats_per_neighborhood`, `long_term_listings` | |
+| `#moderate_rent` | Balanced rent prices | `rent_stats_per_neighborhood`, `long_term_listings` |  |
+| `#luxury_rent` | Indicates that the average rent in the district is in the top price segment compared to the rest of the city. | `rent_stats_per_neighborhood`, `long_term_listings` | |
 
 
 ---
@@ -41,16 +41,16 @@ Main district-related tables reviewed:
 
 | Label | Description | Main Tables | Preliminary Logic |
 |--------|--------------|--------------|-------------------|
-| `#nightlife` | Lively area with many bars, clubs, and restaurants | `venues`, `social_clubs_activities` |  |
+| `#active_nightlife` | Lively area with many bars, clubs, and restaurants | `venues`, `social_clubs_activities`, (`night_clubs` should be added to DB) |  |
 | `#student_hub` | Concentration of students and universities | `universities`, `rent_stats_per_neighborhood` | |
-| `#foodie` | High concentration of restaurants, cafes, and markets | `venues` |  |
-| `#cultural_hub` | Cultural density: museums, galleries, art spaces | `venues`, `social_clubs_activities` | |
+| `#diverse_dining` | High concentration of restaurants, cafes| `venues` |  |
+| `#cultural_hub` | Cultural density: museums, galleries, art spaces, theaters| `social_clubs_activities`, `theaters` (WiP), (`museum` should be added to DB) | |
 | `#historic` | Districts with heritage sites or protected buildings | `venues`, `milieuschutz_protection_zones` | |
-| `#touristic` | High density of short-term rentals | `short_term_listings`, `venues` |  |
-| `#creative_scene` | Coworking and artistic community areas | `venues`, `social_clubs_activities` |  |
-| `#family_friendly` | Safe and calm areas with parks, schools, playgrounds | `schools`, `parks`, `playgrounds`, `venues` | |
+| `#high_short_term_rentals` | High density of short-term rentals | `short_term_listings`|  |
+| `#art_district` | Coworking and artistic community areas | `social_clubs_activities` |  |
+| `#family_friendly` | Safe and calm areas with parks, schools, playgrounds | `schools`, `parks`, `playgrounds`, `kindergartens`, `crime_statistics` | |
 | `#pet_friendly` | Pet services and open spaces | `vet_clinics`, `parks`, `social_clubs_activities` |  |
-| `#safe` | Low crime rate districts | `crime_statistics` |  |
+| `#low_crime_rate` | Low crime rate districts | `crime_statistics` |  |
 
 ---
 
