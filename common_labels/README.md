@@ -2,7 +2,7 @@
 
 **Parent Task:** Layered District Labeling — Define Labels & Build Rule Logic  
 **Epic:** EPIC 2 — Data Foundation & Frontend Context  
-**Branch:** `district-labeling-step1-SerhiiSotnichenko`  
+**Branch:** `common_labels`  
 
 ---
 
@@ -61,7 +61,7 @@ This coefficient represents how much larger or smaller a district is compared to
 | `#student_hub` | Concentration of students and universities | `universities`, `rent_stats_per_neighborhood` | |
 | `#diverse_dining` | High concentration of restaurants, cafes| `venues` |  |
 | `#cultural_hub` | Cultural density: museums, galleries, art spaces, theaters| `social_clubs_activities`, `theaters` (WiP), (`museum` should be added to DB) | |
-| `#historic` | Districts with heritage sites or protected buildings | `venues`, `milieuschutz_protection_zones` | |
+| `#historic` | Districts with heritage sites or protected buildings | `milieuschutz_protection_zones` | |
 | `#high_short_term_rentals` | High density of short-term rentals | `short_term_listings`|  |
 | `#art_district` | Coworking and artistic community areas | `social_clubs_activities` |  |
 | `#family_friendly` | Safe and calm areas with parks, schools, playgrounds | `schools`, `parks`, `playgrounds`, `kindergartens`, `crime_statistics` | |
@@ -90,7 +90,7 @@ This coefficient represents how much larger or smaller a district is compared to
 
 | Label | Description | Main Tables | Preliminary Logic |
 |--------|--------------|--------------|-------------------|
-| `#bike_friendly` | High number of bike paths and bike stations | `bikelans` (WiP)| |
+| `#bike_friendly` | High number of bike paths and bike stations | `social_clubs_activities`, `bikelans` (WiP)| |
 | `#car_friendly` | Characterized by infrastructure that makes private vehicle use convenient. This typically includes better availability of public parking and easy access to major highways or arterial roads. | `parking (Note: This table is not yet in the database)` |  |
 | `#public_transport_hub` |  A top-tier connection point where multiple modes of public transport (e.g., U-Bahn, Bus, Tram) intersect, offering excellent connectivity across the city. This tag identifies the best-connected districts.| `ubahn`, `bus_tram_stops` | `A district receives this tag only if it qualifies as a hub for both bus/tram AND U-Bahn networks simultaneously. The rule for each is: Actual Count > (Average Count × Area Coefficient).` |
 | `#uban_hub` |  A district with a significantly high density of U-Bahn stations, characterized by excellent subway access and often the intersection of multiple lines for easy transfers.| `ubahn` | `A district receives this tag if its uban_station_count > (average_station_count × area_coefficient), but it does not also qualify as a #bus_tram_hub.` |
