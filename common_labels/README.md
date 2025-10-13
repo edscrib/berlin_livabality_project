@@ -24,6 +24,22 @@ Main district-related tables reviewed:
 `schools`, `short_term_listings`, `ubahn`, `universities`,  
 `venues`, `vet_clinics`, `social_clubs_activities`, `post_offices`.
 
+## Methodology
+
+### Area Coefficient Calculation
+
+To account for significant differences in the geographical size of the districts, a normalization coefficient was calculated.
+
+1.  **Area Calculation**: The area of each district was calculated in square kilometers (km²) using its geospatial data.
+2.  **Average Area**: The average area of all districts was determined.
+3.  **Coefficient Assignment**: Each district was assigned an `area_coefficient` based on the following formula:
+
+    $$
+    \text{Coefficient}_{\text{district}} = \frac{\text{Area}_{\text{district}}}{\text{Area}_{\text{average}}}
+    $$
+
+This coefficient represents how much larger or smaller a district is compared to the average. It is used to create a scaled, fair threshold for evaluating metrics like the number of transport stops.
+
 ---
 
 ## 💼 Category 1 — Economy & Real Estate
