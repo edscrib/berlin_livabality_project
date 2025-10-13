@@ -49,6 +49,7 @@ Main district-related tables reviewed:
 | `#high_short_term_rentals` | High density of short-term rentals | `short_term_listings`|  |
 | `#art_district` | Coworking and artistic community areas | `social_clubs_activities` |  |
 | `#family_friendly` | Safe and calm areas with parks, schools, playgrounds | `schools`, `parks`, `playgrounds`, `kindergartens`, `crime_statistics` | |
+| `#many_playgrounds` | High density of playgrounds. | `playgrounds` |  |
 | `#pet_friendly` | Pet services and open spaces | `vet_clinics`, `parks`, `social_clubs_activities` |  |
 | `#low_crime_rate` | Low crime rate districts | `crime_statistics` |  |
 
@@ -58,11 +59,14 @@ Main district-related tables reviewed:
 
 | Label | Description | Main Tables | Preliminary Logic |
 |--------|--------------|--------------|-------------------|
-| `#green` | High park and playground density | `parks`, `playgrounds`, `districts` | |
-| `#quiet` | Low density of venues and transport (calm area) | `bus_tram_stops`, `venues` |  |
-| `#spacious` | Large open spaces and low population density | `districts_pop_stat`, `parks` |  |
-| `#waterside` | Near lakes, rivers, or canals | | |
-| `#healthy` | The #healthy tag is assigned only to those districts that meet multiple criteria simultaneously(#green, #quiet). This makes it highly prestigious and significant. |  |  |
+| `#green_space`| High percentage of total green space (parks, forests, etc.). |`parks`, `regional_statistics`|  |
+| `#lots_of_parks` | High park density. | `parks` |  |
+| `#large_forest_areas`| Presence of large, natural forest areas. | `regional_statistics`|  |
+| `#quiet_neighborhood` | Residential area with low noise levels, confirmed by low population density and a high share of natural space. | `regional_statistics`, `districts_pop_stat` |  |
+| `#low_population_density`| Low population density, creating a feeling of spaciousness.| `districts_pop_stat` |  |
+| `#waterside_living` | Proximity to a river, lake, or canal. | `regional_statistics` |  |
+| `#healthy_environment` | Assigned to districts with a good combination of positive environmental factors.  | (Derived) | It requires the district to have **at least two** of the following tags: `#lots_of_parks`, `#quiet_neighborhood`, `#low_population_density`, or `#waterside_living`. |
+| `#peak_wellbeing` | A top-tier tag for districts that offer an exceptionally healthy and safe living environment.  | (Derived) | It requires **at least three** of the environmental tags listed above, **plus** the `#low_crime_rate` tag. |
 
 ---
 
