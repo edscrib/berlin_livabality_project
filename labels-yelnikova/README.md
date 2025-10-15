@@ -48,6 +48,14 @@ If your tagging logic requires a new, calculated metric (like the count of kinde
 
 The script for creating and populating this table can be found at: `labels-yelnikova/creating_district_features.sql`
 
+## 3. Final Tag Table
+
+To store the final output of the labeling scripts, a dedicated table has been created at **`berlin_labels.district_labels_new`**.
+
+This table has a standardized structure (`district_id`, `category`, `label`) and is designed to aggregate the results from all individual analysis scripts. A primary key on `(district_id, label)` prevents duplicate entries, and a foreign key links `district_id` to the main `districts` table to ensure data integrity.
+
+The SQL script used to create this table is located at `labels-yelnikova/creating_district_labels_new.sql`. Individual scripts should now be configured to append their results to this central table.
+
 ---
 ## Detailed Tagging Logic
 ### 1. Transport Hub Tagging Logic
