@@ -15,7 +15,8 @@ The list below shows the tables that are required to implement the logic for cer
 * **`parking`**, **`highway_access`**: required for the `#car_friendly` label.
 * **`night_clubs`**: required for the `#active_nightlife` label.
 * **`museums`**: required for the `#cultural_hub` label.
-
+  
+---
 ## Methodology
 
 ### 1. Area Coefficient Calculation
@@ -35,7 +36,21 @@ This coefficient represents how much larger or smaller a district is compared to
 #### Database Implementation
 To optimize performance, these calculations are performed directly in the database using PostGIS. The SQL script used to create and populate the table is located at `labels-yelnikova/creating_district_attributes.sql`. The results are stored in a persistent table named **`berlin_source_data.district_attributes`**, which contains the `district_id`, `area_sq_km`, and `area_coefficient`, eliminating the need for repeated calculations.
 
-### 2. Transport Hub Tagging Logic
+### 2. Centralized Feature Table
+
+To streamline the labeling process and improve performance, a centralized feature table has been created at **`berlin_labels.district_features`**.
+
+This table contains pre-aggregated data for each district (e.g., the total count of bus stops, banks, etc.), eliminating the need for each script to perform these calculations on the fly. All labeling scripts should now source their data from this single, efficient table.
+
+### How to Contribute
+
+If your tagging logic requires a new, calculated metric (like the count of kindergartens or the total length of bike lanes), you must **add the corresponding column to this central feature table**. Please update the main SQL script responsible for creating this table to include your new feature. This ensures that all calculated data is available in one consistent location for the entire project.
+
+The script for creating and populating this table can be found at: `labels-yelnikova/creating_district_features.sql`
+
+---
+## Detailed Tagging Logic
+### 1. Transport Hub Tagging Logic
 
 All tags discussed in this section (`#public_transport_hub`, `#bus_tram_hub`, `#uban_hub`) are part of the **Mobility** category in the overall tag taxonomy. A hierarchical logic was established to identify and assign these tags based on the quality of a district's public transport infrastructure.
 
@@ -47,8 +62,7 @@ All tags discussed in this section (`#public_transport_hub`, `#bus_tram_hub`, `#
     * **`#bus_tram_hub` / `#uban_hub`**: These more specific tags are assigned only if a district qualifies as a hub for one transport type, but not both. A district tagged as `#public_transport_hub` will not receive these secondary tags.
 3.  **Current Implementation Status**: The script located at `labels-yelnikova/script_transport.ipynb` currently calculates the district area coefficients and filters the data according to the hub identification rule. However, it does not yet implement the final tagging hierarchy to check for and prevent the assignment of redundant tags.
 
----
-### 3. Accessibility Tagging Logic
+### 2. Accessibility Tagging Logic
 
 All tags discussed in this section (`#daily_convenience`, `#highly_convenient`, `#commercial_hotspot`) are part of the **Amenities** category in the overall tag taxonomy. This logic uses a scoring system to measure the convenience of districts based on key local services.
 
