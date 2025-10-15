@@ -68,7 +68,7 @@ All tags discussed in this section (`#public_transport_hub`, `#bus_tram_hub`, `#
 2.  **Tagging Hierarchy**: To avoid redundancy, the following hierarchy will be applied:
     * **`#public_transport_hub`**: Assigned only if a district meets the hub criteria for **both** bus/tram **AND** U-Bahn networks.
     * **`#bus_tram_hub` / `#uban_hub`**: These more specific tags are assigned only if a district qualifies as a hub for one transport type, but not both. A district tagged as `#public_transport_hub` will not receive these secondary tags.
-3.  **Current Implementation Status**: The script located at `labels-yelnikova/script_transport.ipynb` currently calculates the district area coefficients and filters the data according to the hub identification rule. However, it does not yet implement the final tagging hierarchy to check for and prevent the assignment of redundant tags.
+3. **Current Implementation Status**: The script at `labels-yelnikova/script_transport_full.ipynb` now fully implements the hub identification rule and the final tagging hierarchy. The resulting tags are formatted and appended to the central **`berlin_labels.district_labels_new`** table.
 
 ### 2. Accessibility Tagging Logic
 
@@ -83,4 +83,4 @@ All tags discussed in this section (`#daily_convenience`, `#highly_convenient`, 
       
     *Note: The final check for a shopping mall will be implemented once the `malls` dataset is complete.*
 
-**Current Implementation Status**: The script located at `labels-yelnikova/script_accesebility.ipynb` currently calculates the amenity score for each district based on banks, post offices, and supermarkets. It then assigns the `#daily_convenience` (score of 2) and `#highly_convenient` (score of 3) tags. However, it does not yet include the final check for shopping malls required to assign the `#commercial_hotspot` tag.
+**Current Implementation Status**: The script at `labels-yelnikova/script_accesebility_full.ipynb` now calculates the amenity score and assigns the `#daily_convenience` and `#highly_convenient` tags. The results are formatted and appended to the central **`berlin_labels.district_labels_new`** table. The logic for the `#commercial_hotspot` tag remains pending the completion of the `malls` dataset.
