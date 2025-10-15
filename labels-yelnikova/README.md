@@ -1,55 +1,20 @@
-# District Labeling: Initial Labels and Data Sources
+# Berlin District Analysis & Labeling
 
-This document summarizes the results of the first work phase (`district-labeling-step1`) for district labeling. It defines the initial set of labels, their categories, and the data sources required for their definition.
+## Project Overview
 
-## 1. Initial Set of Labels and Categories
+This project analyzes various datasets related to Berlin's districts to assign a comprehensive set of descriptive tags. The goal is to create a structured labeling system that describes each district's character.
 
-Below is the agreed-upon set of labels, grouped into logical categories.
+The detailed methodology for calculating and assigning tags is described below. The complete taxonomy of all available tags and their definitions is documented in the **[common_labels/README.md](common_labels/README.md)** file.
 
-### #economy: 
-#affordable, #upscale, #middleclass
+---
+### Required Missing Tables
 
-### #sociallife:
-#nightlife, #student_area, #foodie, #activities, #cultural_hub, #historic
+The list below shows the tables that are required to implement the logic for certain labels:
 
-### #greenzones:
-#green, #quiet, #spacious, #waterside
-
-### #mobility:
-#public_transport_hub, #bus_tram_hub, #uban_hub, #commuter_zone, #bike_friendly, #car_friendly
-
-### #amenities:
-#healthcare, #sports_facilities, #daily_convenience, #highly_convenient, #commercial_hotspot
-
-### #safety:
-#safe, #dangerous
-
-### #lifestyle:
-#family_friendly, #pet_friendly
-
-## 2. Data Sources and Dependencies
-
-### 2.1. Tag-to-Table Dependency Diagram
-
-To visualize the relationship between the labels and the required database tables, a dependency diagram has been created. It can be accessed at the link below.
-
-**Link to the interactive diagram:** [Excalidraw Diagram](https://excalidraw.com/#json=S75YJUFXf8QmmC_XVX_oZ,OoFEaZREy-s-cAnhulkJZQ)  
-
-### 2.2. Legend
-
-* **Green:** Tables that are already in progress and can be used.
-* **Red:** Tables that need to be created or integrated to define the corresponding labels.
-
-### 2.3. Required Missing Tables
-
-The list below shows the tables (marked in red on the diagram) that are required to implement the logic for certain labels:
-
-* **`praxises`**: required for the `#healthcare` (presence of medical practices) and `#family_friendly` (presence of pediatricians) labels.
-* **`parking`**: required for the `#car_friendly` label.
-* **`bars`**, **`night_clubs`**: required for the `#nightlife` label.
+* **`praxises`**: required for the `#healthcare` tag group (presence of medical practices) and `#family_friendly` (presence of pediatricians) labels.
+* **`parking`**, **`highway_access`**: required for the `#car_friendly` label.
+* **`night_clubs`**: required for the `#active_nightlife` label.
 * **`museums`**: required for the `#cultural_hub` label.
-
-## 3. Preliminary Parameter Selection Ideas
 
 ## Methodology
 
