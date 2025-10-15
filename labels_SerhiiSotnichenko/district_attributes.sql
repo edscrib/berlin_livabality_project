@@ -17,7 +17,10 @@ CREATE TABLE berlin_source_data.district_attributes AS (
         LEFT JOIN
             berlin_source_data.regional_statistics r
         ON
-            d.district_id = r.district_id    
+            d.district_id = r.district_id 
+   -- select the most recent year from the available data
+        WHERE
+            r.year = 2023
     )
     -- Now, select from our temporary set and calculate the coefficients
     SELECT
