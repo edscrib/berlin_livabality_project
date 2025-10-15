@@ -30,7 +30,10 @@ To account for significant differences in the geographical size of the districts
     \text{Coefficient}_{\text{district}} = \frac{\text{Area}_{\text{district}}}{\text{Area}_{\text{average}}}
     $$
 
-This coefficient represents how much larger or smaller a district is compared to the average. It is used to create a scaled, fair threshold for evaluating metrics like the number of transport stops.
+This coefficient represents how much larger or smaller a district is compared to the average. It is used to create a scaled, fair threshold for evaluating metrics.
+
+#### Database Implementation
+To optimize performance, these calculations are performed directly in the database using PostGIS. The SQL script used to create and populate the table is located at `labels-yelnikova/creating_district_attributes.sql`. The results are stored in a persistent table named **`berlin_source_data.district_attributes`**, which contains the `district_id`, `area_sq_km`, and `area_coefficient`, eliminating the need for repeated calculations.
 
 ### 2. Transport Hub Tagging Logic
 
