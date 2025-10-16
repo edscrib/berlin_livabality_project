@@ -1,8 +1,8 @@
 -- Drop the table if it already exists to start fresh
- DROP TABLE IF EXISTS berlin_labels.district_features;
+ DROP TABLE IF EXISTS berlin_labels.district_features_test;
 
 -- Create the new feature table
-CREATE TABLE berlin_labels.district_features AS (
+CREATE TABLE berlin_labels.district_features_test AS (
     SELECT
         d.district_id,
         -- Transport columns
