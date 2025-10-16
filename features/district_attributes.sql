@@ -20,7 +20,10 @@ CREATE TABLE berlin_source_data.district_attributes_test AS (
             d.district_id = r.district_id 
    -- select the most recent year from the available data
         WHERE
-            r.year = 2023
+            r.year = (
+        SELECT MAX(year)
+        FROM berlin_source_data.regional_statistics
+    )
     )
     -- Now, select from our temporary set and calculate the coefficients
     SELECT
