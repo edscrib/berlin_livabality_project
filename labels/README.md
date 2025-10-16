@@ -1,300 +1,86 @@
-# layered-district-labeling
+# Berlin District Analysis & Labeling
 
-# 📍 Neighborhood Analysis & Clustering System
+## Project Overview
 
-This repository implements a comprehensive neighborhood analysis system for Berlin that combines multiple urban data sources to generate semantic labels and cluster neighborhoods based on their characteristics.
+This project analyzes various datasets related to Berlin's districts to assign a comprehensive set of descriptive tags. The goal is to create a structured labeling system that describes each district's character.
 
----
-
-## 🗺️ Scope of Analysis
-
-We are working with **Berlin neighborhoods (Stadtteile)** aggregated from the **12 official districts (Bezirke)**:
-
-1. Mitte  
-2. Friedrichshain-Kreuzberg  
-3. Pankow  
-4. Charlottenburg-Wilmersdorf  
-5. Spandau  
-6. Steglitz-Zehlendorf  
-7. Tempelhof-Schöneberg  
-8. Neukölln  
-9. Treptow-Köpenick  
-10. Marzahn-Hellersdorf  
-11. Lichtenberg  
-12. Reinickendorf
-
-All analysis is performed at the neighborhood level within these districts using comprehensive Berlin urban data from 2020 onwards.
+The detailed methodology for calculating and assigning tags is described below. The complete taxonomy of all available tags and their definitions is documented in the **[common_labels/README.md](common_labels/README.md)** file.
 
 ---
+### Required Missing Tables
 
-## 📊 Data Sources & Aggregations
+The list below shows the tables that are required to implement the logic for certain labels:
 
-The system processes and aggregates data from multiple comprehensive sources:
+* **`praxises`**: required for the `#healthcare` tag group (presence of medical practices) and `#family_friendly` (presence of pediatricians) labels.
+* **`parking`**, **`highway_access`**: required for the `#car_friendly` label.
+* **`night_clubs`**: required for the `#active_nightlife` label.
+* **`museums`**: required for the `#cultural_hub` label.
+  
+---
+## Methodology
 
-### 🔗 Input Datasets
-- **Crime Statistics**: Total cases, violent/property crime rates, severity weights, frequency per 100k population
-- **Green Spaces**: Park sizes, renovation history, maintenance quality, area coverage
-- **Land Prices**: Standard land values per sqm, floor space ratios, land use types
-- **Playgrounds**: Play area sizes, renovation history, maintenance scores, utilization efficiency
-- **Regional Statistics**: Population density, natural areas coverage, housing statistics, living space metrics
-- **Rent Statistics**: Median net rent per m², rental price distribution, market segmentation
-- **Short-term Listings**: Airbnb density, pricing, occupancy rates, tourism intensity
-- **U-Bahn Stations**: Station counts, line diversity, connectivity scores, accessibility metrics
+### 1. Area Coefficient Calculation
 
-### 🧮 Aggregation Logic
-Each neighborhood receives enhanced aggregated metrics:
-- **Safety**: Crime rates per 100k, violent crime rates, safety scores, severity analysis
-- **Maintenance Quality**: Years since renovation, maintenance scores, urgency assessments
-- **Market Value**: Price per sqm, luxury potential, affordability scores, market segmentation
-- **Infrastructure Quality**: Play area per capita, maintenance consistency, renovation urgency
-- **Urban Profile**: Population density, natural area coverage, urbanization levels, housing adequacy
-- **Rental Market**: Rent premiums, market value scores, affordability thresholds
-- **Tourism Impact**: Listing density, tourism intensity, price premiums, occupancy indicators
-- **Transportation**: Station density, connectivity scores, line diversity, accessibility indices
+To account for significant differences in the geographical size of the districts, a normalization coefficient was calculated.
+
+1.  **Area Calculation**: The area of each district was calculated in square kilometers (km²) using its geospatial data.
+2.  **Average Area**: The average area of all districts was determined.
+3.  **Coefficient Assignment**: Each district was assigned an `area_coefficient` based on the following formula:
+
+    $$
+    \text{Coefficient}_{\text{district}} = \frac{\text{Area}_{\text{district}}}{\text{Area}_{\text{average}}}
+    $$
+
+This coefficient represents how much larger or smaller a district is compared to the average. It is used to create a scaled, fair threshold for evaluating metrics.
+
+#### Database Implementation
+To optimize performance, these calculations are performed directly in the database using PostGIS. The SQL script used to create and populate the table is located at `labels-yelnikova/creating_district_attributes.sql`. The results are stored in a persistent table named **`berlin_source_data.district_attributes`**, which contains the `district_id`, `area_sq_km`, and `area_coefficient`, eliminating the need for repeated calculations.
+
+### 2. Centralized Feature Table
+
+To streamline the labeling process and improve performance, a centralized feature table has been created at **`berlin_labels.district_features`**.
+
+This table contains pre-aggregated data for each district (e.g., the total count of bus stops, banks, etc.), eliminating the need for each script to perform these calculations on the fly. All labeling scripts should now source their data from this single, efficient table.
+
+### How to Contribute
+
+If your tagging logic requires a new, calculated metric (like the count of kindergartens or the total length of bike lanes), you must **add the corresponding column to this central feature table**. Please update the main SQL script responsible for creating this table to include your new feature. This ensures that all calculated data is available in one consistent location for the entire project.
+
+The script for creating and populating this table can be found at: `labels-yelnikova/creating_district_features.sql`
+
+## 3. Final Tag Table
+
+To store the final output of the labeling scripts, a dedicated table has been created at **`berlin_labels.district_labels_new`**.
+
+This table has a standardized structure (`district_id`, `category`, `label`) and is designed to aggregate the results from all individual analysis scripts. A primary key on `(district_id, label)` prevents duplicate entries, and a foreign key links `district_id` to the main `districts` table to ensure data integrity.
+
+The SQL script used to create this table is located at `labels-yelnikova/creating_district_labels_new.sql`. Individual scripts should now be configured to append their results to this central table.
 
 ---
+## Detailed Tagging Logic
+### 1. Transport Hub Tagging Logic
 
-## 🏷️ Dynamic Hashtag System
+All tags discussed in this section (`#public_transport_hub`, `#bus_tram_hub`, `#uban_hub`) are part of the **Mobility** category in the overall tag taxonomy. A hierarchical logic was established to identify and assign these tags based on the quality of a district's public transport infrastructure.
 
-### 🎯 Safety & Crime Category
-- `#low_crime`: Crime rates below 30th percentile (bottom 30%)
-- `#high_violence`: Violent crime rates above 80th percentile (top 20%)
+1.  **Hub Identification Rule**: A district is considered a "hub" for a specific transport type if its total number of stops/stations exceeds a dynamically scaled threshold. The rule is:
+    **`Actual Count > (Average Count × Area Coefficient)`**
 
-### 🌳 Maintenance Quality Category
-- `#well_maintained`: Maintenance scores above 65th percentile (top 35%)
-- `#needs_attention`: Maintenance scores below 25th percentile (bottom 25%)
+2.  **Tagging Hierarchy**: To avoid redundancy, the following hierarchy will be applied:
+    * **`#public_transport_hub`**: Assigned only if a district meets the hub criteria for **both** bus/tram **AND** U-Bahn networks.
+    * **`#bus_tram_hub` / `#uban_hub`**: These more specific tags are assigned only if a district qualifies as a hub for one transport type, but not both. A district tagged as `#public_transport_hub` will not receive these secondary tags.
+3. **Current Implementation Status**: The script at `labels-yelnikova/script_transport_full.ipynb` now fully implements the hub identification rule and the final tagging hierarchy. The resulting tags are formatted and appended to the central **`berlin_labels.district_labels_new`** table.
 
-### 💰 Market Value Category
-- `#luxury`: Land prices above 85th percentile (top 15%)
-- `#affordable`: Land prices below 25th percentile (bottom 25%)
+### 2. Accessibility Tagging Logic
 
-### 🏗️ Infrastructure Quality Category
-- `#well_maintained`: Maintenance scores above 70th percentile (top 30%)
-- `#needs_repair`: Maintenance scores below 20th percentile (bottom 20%)
+All tags discussed in this section (`#daily_convenience`, `#highly_convenient`, `#commercial_hotspot`) are part of the **Amenities** category in the overall tag taxonomy. This logic uses a scoring system to measure the convenience of districts based on key local services.
 
-### 🏙️ Urban Profile Category
-- `#dense_urban`: Population density above 75th percentile (top 25%)
-- `#rural`: Population density below 20th percentile (bottom 20%)
+* **Scoring System**: A district receives **1 point** for each amenity category (banks, post offices, supermarkets) where its density of services is significantly above the city-wide average, using the same scaled threshold logic as the transport hubs. This creates a score from 0 to 3 for each district.
 
-### 🏠 Rental Market Category
-- `#luxury`: Rental prices above 150% of city median
-- `#affordable`: Rental prices below 80% of city median
+* **Tagging Hierarchy**: Based on the score, districts are assigned one of the following tags:
+    * **`#daily_convenience` (Score: 2 point)**: Assigned to districts that are a hub for **two** of the three amenity categories.
+    * **`#highly_convenient` (Score: 3 points)**: Assigned to districts that are hubs for **three** of the three amenity categories.
+    * **`#commercial_hotspot` (Score: 3 points + Mall)**: This top-tier tag is assigned only to districts that are hubs for **all three** amenity categories **AND** have at least one shopping mall.
+      
+    *Note: The final check for a shopping mall will be implemented once the `malls` dataset is complete.*
 
-### 🏨 Tourism & Short-term Rentals Category
-- `#touristy`: Listing density above 80th percentile (top 20%)
-- `#residential`: Listing density below 20th percentile (bottom 20%)
-
-### 🚇 Transportation Accessibility Category
-- `#well_connected`: Accessibility index above 75th percentile (top 25%)
-- `#remote`: Accessibility index below 25th percentile (bottom 25%)
-
----
-
-## 🔍 Comprehensive Analysis Categories
-
-### 🎯 Safety & Crime Analysis
-**Dataset**: Crime Statistics
-**Primary Metrics**: Crime rate per 100k, violent crime rate, safety scores
-**Key Findings**: Strong negative correlation between safety scores and crime rates (r = -0.85)
-**Segmentation**: Dynamic percentile-based thresholds optimized for balanced distribution
-**Implementation**: #low_crime (bottom 30%), #high_violence (top 20%)
-
-### 🌳 Green Spaces Maintenance Analysis
-**Dataset**: Green Spaces
-**Primary Metrics**: Maintenance scores, years since renovation, urgency assessments
-**Key Findings**: Strong negative correlation with renovation years (r = -0.85)
-**Segmentation**: Maintenance quality thresholds based on comprehensive scoring
-**Implementation**: #well_maintained (top 35%), #needs_attention (bottom 25%)
-
-### 💰 Land Market Value Analysis
-**Dataset**: Land Prices
-**Primary Metrics**: Price per sqm, luxury potential, affordability scores
-**Key Findings**: Strong positive correlation with location quality (r = 0.82)
-**Segmentation**: Market value segmentation with optimized price thresholds
-**Implementation**: #luxury (top 15%), #affordable (bottom 25%)
-
-### 🏗️ Playground Infrastructure Analysis
-**Dataset**: Playgrounds
-**Primary Metrics**: Maintenance scores, play area per capita, utilization efficiency
-**Key Findings**: Strong negative correlation with renovation years (r = -0.88)
-**Segmentation**: Infrastructure quality assessment with urgency prioritization
-**Implementation**: #well_maintained (top 30%), #needs_repair (bottom 20%)
-
-### 🏙️ Urban Profile Analysis
-**Dataset**: Regional Statistics
-**Primary Metrics**: Population density, natural area coverage, urbanization levels
-**Key Findings**: Strong negative correlation with natural areas (r = -0.78)
-**Segmentation**: Urban-rural continuum with density-based classification
-**Implementation**: #dense_urban (top 25%), #rural (bottom 20%)
-
-### 🏠 Rental Market Analysis
-**Dataset**: Rent Statistics
-**Primary Metrics**: Median rent per m², price premiums, market segmentation
-**Key Findings**: Comprehensive rental market segmentation across neighborhoods
-**Segmentation**: Fixed percentage thresholds relative to city median
-**Implementation**: #luxury (>150% median), #affordable (<80% median)
-
-### 🏨 Tourism Impact Analysis
-**Dataset**: Short-term Listings
-**Primary Metrics**: Listing density, tourism intensity, occupancy indicators
-**Key Findings**: Tourism hotspots identification and residential area preservation
-**Segmentation**: Density-based classification of tourist concentration
-**Implementation**: #touristy (top 20%), #residential (bottom 20%)
-
-### 🚇 Transportation Accessibility Analysis
-**Dataset**: U-Bahn Stations
-**Primary Metrics**: Station density, connectivity scores, accessibility indices
-**Key Findings**: Comprehensive public transport accessibility mapping
-**Segmentation**: Connectivity-based classification of transit access
-**Implementation**: #well_connected (top 25%), #remote (bottom 25%)
-
-## 🤖 Enhanced Machine Learning Pipeline
-
-### 1️⃣ Advanced Data Processing
-- Temporal filtering for 2020+ data relevance
-- Neighborhood-level aggregation with enhanced metrics
-- Sophisticated missing value handling with median imputation
-- Outlier detection and automated flagging for manual review
-
-### 2️⃣ Comprehensive Feature Engineering
-- Standardization using StandardScaler for all numerical features
-- Composite metric creation (safety scores, maintenance scores, etc.)
-- Dynamic threshold optimization based on current data distribution
-- Secondary parameter validation for robust segmentation
-
-### 3️⃣ Optimized Clustering Algorithm
-- **Algorithm**: K-Means clustering with enhanced feature selection
-- **Clusters**: Multiple neighborhood types based on comprehensive profiling
-- **Random State**: 42 for full reproducibility
-- **Validation**: Statistical significance testing (p < 0.001 for all correlations)
-
-### 4️⃣ Intelligent Label Assignment
-- Dynamic percentile-based hashtag generation
-- Multi-label assignment supporting neighborhood complexity
-- Hybrid approach combining rule-based and unsupervised methods
-- Priority ranking based on urgency and severity scores
-
----
-
-## 📈 Components Output Format
-
-Each component segmentation function return the dictionary of similar structure:
-
-```python
-{
-    'neighborhood': 'Mitte',
-    'hashtags': ['#low-crime', '#expensive', '#well-connected', '#airbnb-hotspot']
-}
-```
-
-## 📈 System Output Format
-System should be able to save its complete results of all components into neighborhood_tags table with the following columns
-- table_name
-- neighborhood
-- hashtags
-
----
-
-## 📈 Analysis Features & Technical Implementation
-
-### 📊 Advanced Visualization Suite
-- **Distribution Analysis**: Histograms with KDE plots for all metrics
-- **Boxplot & Violin Plots**: Statistical distribution visualization
-- **Q-Q Plots**: Normality assessment of feature distributions
-- **Correlation Heatmaps**: Comprehensive feature relationship analysis
-- **Regression Plots**: Relationship analysis with trend lines
-- **Segmentation Visualization**: Pie charts and category distribution plots
-- **Neighborhood-level Analysis**: Bar charts for comparative assessment
-
-### 📋 Enhanced Metric Evaluation
-Each neighborhood receives comprehensive evaluation across 8 dimensions:
-
-#### 🎯 Safety & Security
-- Crime rates per 100k population
-- Violent vs property crime distribution
-- Safety scores (1-10 scale)
-- Severity weight analysis
-
-#### 🌳 Maintenance & Infrastructure
-- Maintenance quality scores
-- Years since renovation
-- Urgency assessment metrics
-- Consistency scoring
-
-#### 💰 Economic Value
-- Land prices per square meter
-- Market value segmentation
-- Luxury potential assessment
-- Affordability scoring
-
-#### 🏗️ Public Amenities
-- Play area per capita
-- Utilization efficiency
-- Facility age factors
-- Maintenance consistency
-
-#### 🏙️ Urban Characteristics
-- Population density analysis
-- Natural area coverage
-- Urbanization scoring
-- Housing adequacy metrics
-
-#### 🏠 Rental Market
-- Median rental prices
-- Price premium factors
-- Market value segmentation
-- Affordability thresholds
-
-#### 🏨 Tourism Impact
-- Short-term rental density
-- Tourism intensity scoring
-- Occupancy indicators
-- Price premium analysis
-
-#### 🚇 Transportation
-- Station density mapping
-- Connectivity scoring
-- Line diversity assessment
-- Accessibility indices
-
-### 🔧 Technical Implementation Details
-
-#### Data Quality Assurance
-- Automated missing value detection and handling
-- Outlier identification and flagging system
-- Statistical significance validation (p < 0.001)
-- Correlation strength assessment (r values)
-
-#### Model Performance
-- Safety score prediction: R² = 0.72
-- Maintenance score prediction: R² = 0.72-0.75
-- Price prediction: R² = 0.78
-- Density prediction: R² = 0.81
-
-#### Update Frequency
-- Crime rates: Quarterly with seasonal adjustments
-- Maintenance scores: Annual inspection updates
-- Land prices: Biennial market adjustments
-- Population density: Annual census updates
-
----
-
-## 🚀 Usage
-
-The system automatically:
-1. Processes and cleans multiple data sources
-2. Performs neighborhood-level aggregations
-3. Applies machine learning clustering
-4. Generates semantic hashtags
-5. Creates visualizations for analysis
-
-Perfect for urban planning, real estate analysis, and neighborhood recommendation systems.
-
----
-
-## 🔧 Technical Stack
-
-- **Data Processing**: Pandas aggregation and merging
-- **Machine Learning**: Scikit-learn (KMeans, StandardScaler)
-- **Visualization**: Seaborn pair plots
-- **Time Scope**: 2020+ data for current relevance
+**Current Implementation Status**: The script at `labels-yelnikova/script_accesebility_full.ipynb` now calculates the amenity score and assigns the `#daily_convenience` and `#highly_convenient` tags. The results are formatted and appended to the central **`berlin_labels.district_labels_new`** table. The logic for the `#commercial_hotspot` tag remains pending the completion of the `malls` dataset.
