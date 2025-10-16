@@ -1,12 +1,12 @@
 -- First, drop the table if it already exists to avoid errors on re-run
-DROP TABLE IF EXISTS berlin_source_data.district_attributes;
+DROP TABLE IF EXISTS berlin_source_data.district_attributes_test;
 
 -- Create the new table 'district_attributes' based on the result of a complex query
-CREATE TABLE berlin_source_data.district_attributes AS (
+CREATE TABLE berlin_source_data.district_attributes_test AS (
     -- Use a CTE (Common Table Expression) for readability
     WITH district_areas AS (
         SELECT
-            district_id,
+            d.district_id,
             -- Transform the geometry to a metric system (EPSG:25833 for Berlin)
             -- and calculate the area in square meters using PostGIS
             ST_Area(ST_Transform(geometry, 25833)) / 1000000 AS area_sq_km,
@@ -44,4 +44,4 @@ FOREIGN KEY (district_id)
 REFERENCES berlin_source_data.districts (district_id);
 
 -- Check that the table was created successfully
-SELECT * FROM berlin_source_data.district_attributes;
+SELECT * FROM berlin_source_data.district_attributes_test;
