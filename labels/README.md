@@ -93,6 +93,3 @@ This is an **independent tag** designed to specifically identify major shopping 
 * **Tag Assignment**: If the condition is met, the district receives the **`#shopping_destination`** tag. This tag can be assigned in addition to any other amenity tags a district may have.
 
 **Current Implementation Status**: The script at `labels-yelnikova/script_accesebility_full.ipynb` fully implements this logic. The resulting tag is formatted and appended to the central **`berlin_labels.district_labels_new`** table.
-    *Note: The final check for a shopping mall will be implemented once the `malls` dataset is complete.*
-
-**Current Implementation Status**: The script at `labels-yelnikova/script_accesebility_full.ipynb` now calculates the amenity score and assigns the `#daily_convenience` and `#highly_convenient` tags. The results are formatted and appended to the central **`berlin_labels.district_labels_new`** table. The logic for the `#commercial_hotspot` tag remains pending the completion of the `malls` dataset.
