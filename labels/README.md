@@ -48,7 +48,7 @@ If your tagging logic requires a new, calculated metric (like the count of kinde
 
 The script for creating and populating this table can be found at: `labels-yelnikova/creating_district_features.sql`
 
-## 3. Final Tag Table
+### 3. Final Tag Table
 
 To store the final output of the labeling scripts, a dedicated table has been created at **`berlin_labels.district_labels_new`**.
 
