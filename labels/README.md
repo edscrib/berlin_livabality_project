@@ -72,15 +72,27 @@ All tags discussed in this section (`#public_transport_hub`, `#bus_tram_hub`, `#
 
 ### 2. Accessibility Tagging Logic
 
-All tags discussed in this section (`#daily_convenience`, `#highly_convenient`, `#commercial_hotspot`) are part of the **Amenities** category in the overall tag taxonomy. This logic uses a scoring system to measure the convenience of districts based on key local services.
+This logic evaluates the convenience of a district for everyday life based on a core set of amenities.
 
-* **Scoring System**: A district receives **1 point** for each amenity category (banks, post offices, supermarkets) where its density of services is significantly above the city-wide average, using the same scaled threshold logic as the transport hubs. This creates a score from 0 to 3 for each district.
+* **Scoring System**: A district receives a **convenience score** from 0 to 3. It gets **1 point** for each of the three core amenity categories (banks, post offices, supermarkets) where its number of services exceeds the scaled threshold (`Actual Count > Average Count × Area Coefficient`).
 
-* **Tagging Hierarchy**: Based on the score, districts are assigned one of the following tags:
-    * **`#daily_convenience` (Score: 2 point)**: Assigned to districts that are a hub for **two** of the three amenity categories.
-    * **`#highly_convenient` (Score: 3 points)**: Assigned to districts that are hubs for **three** of the three amenity categories.
-    * **`#commercial_hotspot` (Score: 3 points + Mall)**: This top-tier tag is assigned only to districts that are hubs for **all three** amenity categories **AND** have at least one shopping mall.
-      
+* **Tagging Hierarchy**: Based on the score and the district's status as a mall hub, one of the following tags is assigned:
+    * **`#commercial_hotspot` (Score: 3 + Mall Hub)**: This top-tier tag is assigned only to districts that score 3/3 on core amenities **AND** are also considered a mall hub. This tag supersedes `#highly_convenient`.
+    * **`#highly_convenient` (Score: 3)**: Assigned to districts that score 3/3 on core amenities but are **not** mall hubs.
+    * **`#daily_convenience` (Score: 2)**: Assigned to districts that score 2/3 on core amenities.
+
+**Current Implementation Status**: The script at `labels-yelnikova/script_accesebility_full.ipynb` fully implements this logic. The resulting tags are formatted and appended to the central **`berlin_labels.district_labels_new`** table.
+
+### 3. Shopping Destination Tag Logic
+
+This is an **independent tag** designed to specifically identify major shopping hubs, which may differ from districts that are convenient for daily errands.
+
+* **Identification Rule**: A district is considered a shopping destination based on a stricter threshold that emphasizes a significantly high concentration of shopping malls. The rule is:
+    **`Mall Count > (Average Mall Count × Area Coefficient × 1.5)`**
+
+* **Tag Assignment**: If the condition is met, the district receives the **`#shopping_destination`** tag. This tag can be assigned in addition to any other amenity tags a district may have.
+
+**Current Implementation Status**: The script at `labels-yelnikova/script_accesebility_full.ipynb` fully implements this logic. The resulting tag is formatted and appended to the central **`berlin_labels.district_labels_new`** table.
     *Note: The final check for a shopping mall will be implemented once the `malls` dataset is complete.*
 
 **Current Implementation Status**: The script at `labels-yelnikova/script_accesebility_full.ipynb` now calculates the amenity score and assigns the `#daily_convenience` and `#highly_convenient` tags. The results are formatted and appended to the central **`berlin_labels.district_labels_new`** table. The logic for the `#commercial_hotspot` tag remains pending the completion of the `malls` dataset.
