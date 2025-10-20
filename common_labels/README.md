@@ -26,7 +26,7 @@ Main district-related tables reviewed:
 
 ## Methodology
 
-### Area Coefficient Calculation
+### 1. Area Coefficient Calculation
 
 To account for significant differences in the geographical size of the districts, a normalization coefficient was calculated.
 
@@ -39,6 +39,32 @@ To account for significant differences in the geographical size of the districts
     $$
 
 This coefficient represents how much larger or smaller a district is compared to the average. It is used to create a scaled, fair threshold for evaluating metrics like the number of transport stops.
+
+### 2. Population Coefficient Calculation
+
+
+#### Database Implementation
+To optimize performance, these calculations of area coefficient are performed directly in the database using PostGIS. The SQL script used to create and populate the table is located at `features/creating_district_attributes.sql`. The results are stored in a persistent table named **`berlin_source_data.district_attributes`**, which contains the `district_id`, `area_sq_km`, and `area_coefficient`, `inhabitants` and `population_coefficient` eliminating the need for repeated calculations.
+
+### 3. Centralized Feature Table
+
+To streamline the labeling process and improve performance, a centralized feature table has been created at **`berlin_labels.district_features`**.
+
+This table contains pre-aggregated data for each district (e.g., the total count of bus stops, banks, etc.), eliminating the need for each script to perform these calculations on the fly. All labeling scripts should now source their data from this single, efficient table.
+
+### How to Contribute
+
+If your tagging logic requires a new, calculated metric (like the count of kindergartens or the total length of bike lanes), you must **add the corresponding column to this central feature table**. Please update the main SQL script responsible for creating this table to include your new feature. This ensures that all calculated data is available in one consistent location for the entire project.
+
+The script for creating and populating this table can be found at: `features/creating_district_features.sql`
+
+### 4. Final Tag Table
+
+To store the final output of the labeling scripts, a dedicated table has been created at **`berlin_labels.district_labels_new`**.
+
+This table has a standardized structure (`district_id`, `category`, `label`) and is designed to aggregate the results from all individual analysis scripts. A primary key on `(district_id, label)` prevents duplicate entries, and a foreign key links `district_id` to the main `districts` table to ensure data integrity.
+
+The SQL script used to create this table is located at `features/creating_district_labels_new.sql`. Individual scripts should now be configured to append their results to this central table.
 
 ---
 
@@ -113,9 +139,10 @@ This coefficient represents how much larger or smaller a district is compared to
 | `#hospitals_nearby` | Indicates that a district contains or is in close proximity to a hospital. This tag is assigned if the district does not qualify for the top-tier `#excellent_healthcare_access` tag. | `hospitals` |
 | `#many_pharmacies` | Characterizes a district with a high, size-adjusted density of pharmacies. This tag is assigned if the district does not qualify for the top-tier `#excellent_healthcare_access` tag. | `pharmacies` |
 | `#many_dental_clinics`| Characterizes a district with a high, size-adjusted density of dental clinics. This tag is assigned if the district does not qualify for the top-tier `#excellent_healthcare_access` tag. | `dental_offices` |
-| `#daily_convenience` |  Assigned to districts that offer a good level of convenience for everyday life by being well-serviced in at least two key amenity categories. | `banks`, `post_offices`, `supermarkts` |  `A district receives this tag if it achieves an amenity score of exactly 2. A district gets 1 point for each category (banks, post offices, supermarkets) where its Actual Count > (Average Count × Area Coefficient).`|
-| `#highly_convenient` | Identifies districts that are exceptionally well-serviced across all essential amenity categories, making daily life extremely convenient for residents. To avoid redundancy, this tag is not assigned if the district also qualifies as a #commercial_hotspot.|  `banks`, `post_offices`, `supermarkts`  | `A district receives this tag if it achieves an amenity score of exactly 3, meaning it is a hub for all three categories (banks, post offices, and supermarkets).` |
-| `#commercial_hotspot` | This top-tier tag is for districts that are major commercial and retail centers, attracting visitors from across the city for shopping and services. This tag is hierarchical and supersedes the #highly_convenient tag. | `malls`, `banks`, `post_offices`, `supermarkts` | `A district receives this tag only if it achieves an amenity score of 3 AND has at least one shopping mall within its boundaries. Note: The final check for a shopping mall will be implemented once the malls dataset is complete.` |
+| `#daily_convenience` | Assigned to districts that offer a good level of convenience for everyday life by being well-serviced in at least two of the three core amenity categories. | `banks`, `post_offices`, `supermarkets` | A district receives this tag if it achieves an amenity score of exactly 2. A district gets 1 point for each category (banks, post offices, supermarkets) where its `Actual Count > (Average Count × Area Coefficient)` |
+| `#highly_convenient` | Identifies districts that are exceptionally well-serviced across all three core amenities. This tag is **not assigned** if the district also qualifies for the top-tier `#commercial_hotspot` tag. | `banks`, `post_offices`, `supermarkets` | A district receives this tag if it achieves a **convenience score of exactly 3** but is not considered a mall hub. |
+| `#commercial_hotspot` | A top-tier tag for districts that excel in both daily convenience and as major retail centers. This tag is hierarchical and **supersedes** `#highly_convenient`. | `banks`, `post_offices`, `supermarkets`, `malls` | A district receives this tag only if it achieves a **convenience score of 3 AND** is also a "mall hub" (`Mall Count > Average Count × Area Coefficient`). |
+| `#shopping_destination`| An **independent tag** that specifically identifies major shopping hubs with a significantly high concentration of malls. | `malls` | A district receives this tag if its mall count exceeds a **stricter threshold**: `Mall Count > (Average Mall Count × Area Coefficient × 1.5)`. This tag can be assigned alongside other amenity tags. |
 
 ---
 

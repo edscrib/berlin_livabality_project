@@ -1,24 +1,25 @@
--- Drop the table if it already exists to start fresh
- DROP TABLE IF EXISTS berlin_labels.district_features_test;
+-- 1. Switch to the team role. All subsequent commands will be executed as 'data_team'.
+SET ROLE data_team;
 
--- Create the new feature table
-CREATE TABLE berlin_labels.district_features_test AS (
+-- 2. Drop the old table. As we are now 'data_team', we have the necessary permissions.
+DROP TABLE IF EXISTS berlin_labels.district_features;
+
+-- 3. Create the new table. The owner of this table will automatically be 'data_team'.
+CREATE TABLE berlin_labels.district_features AS (
     SELECT
         d.district_id,
         -- Transport columns
         COALESCE(b.bus_tram_stop_count, 0) AS bus_tram_stop_count,
         COALESCE(u.uban_station_count, 0) AS uban_station_count,
-        -- Accessibility columns (NEW)
+        -- Accessibility columns
         COALESCE(ba.bank_count, 0) AS bank_count,
         COALESCE(po.post_office_count, 0) AS post_office_count,
         COALESCE(su.supermarket_count, 0) AS supermarket_count,
---        COALESCE(ma.mall_count, 0) AS mall_count
-        --️ Sport-related features
+        COALESCE(ma.mall_count, 0) AS mall_count,
+        -- Sport-related features
         COALESCE(sc.num_sport_clubs, 0) AS num_sport_clubs,
         COALESCE(g.num_gyms, 0) AS num_gyms,
-        COALESCE(p.num_pools, 0) AS num_pools,
-        COALESCE(sc.num_sport_clubs, 0) + COALESCE(g.num_gyms, 0) + COALESCE(p.num_pools, 0) AS total_sport_facilities
-
+        COALESCE(p.num_pools, 0) AS num_pools
     FROM
         berlin_source_data.districts d
     -- Subquery for bus/tram stops
@@ -51,6 +52,12 @@ CREATE TABLE berlin_labels.district_features_test AS (
         FROM berlin_source_data.supermarkets
         GROUP BY district_id
     ) su ON d.district_id = su.district_id
+    -- Subquery for malls
+    LEFT JOIN (
+        SELECT district_id, COUNT(DISTINCT id) AS mall_count
+        FROM berlin_source_data.malls
+        GROUP BY district_id
+    ) ma ON d.district_id = ma.district_id
     -- Subquery for Gyms
     LEFT JOIN (
         SELECT district_id, COUNT(DISTINCT gym_id) AS num_gyms
@@ -69,7 +76,7 @@ CREATE TABLE berlin_labels.district_features_test AS (
             district_id,
             COUNT(DISTINCT club_id) AS num_sport_clubs
         FROM berlin_source_data.social_clubs_activities
-        WHERE club = sport 
+        WHERE club = 'sport' 
            OR leisure IN (
                 'fitness_centre', 'sports_centre', 'stadium', 'pitch',
                 'track', 'ice_rink', 'marina', 'dance'
@@ -77,10 +84,10 @@ CREATE TABLE berlin_labels.district_features_test AS (
            OR sport IS NOT NULL
         GROUP BY district_id
     ) sc ON d.district_id = sc.district_id
-    -- Subquery for malls
---    LEFT JOIN (
---        SELECT district_id, COUNT(DISTINCT id) AS mall_count
---        FROM berlin_source_data.malls
---        GROUP BY district_id
---    ) ma ON d.district_id = ma.district_id
 );
+
+-- 4. Revert to the original user role.
+RESET ROLE;
+
+-- Check the final table
+SELECT * FROM berlin_labels.district_features;
