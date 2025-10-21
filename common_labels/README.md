@@ -54,9 +54,9 @@ This allows comparisons that account for varying population densities.
 3. **Coefficient Assignment**  
    Each district was assigned a `population_coefficient` using the formula:
 
-   $$
-   \text{Coefficient}_{\text{district}} = \frac{\text{Population}_{\text{district}}}{\text{Population}_{\text{average}}}
-   $$
+  $$
+\text{Coefficient}_{\text{district}} = \frac{\text{Population}_{\text{district}}}{\text{Population}_{\text{average}}}
+$$
 
 This coefficient expresses how densely populated a district is relative to the city average.  
 It serves as a scaling factor when evaluating metrics influenced by population size.
