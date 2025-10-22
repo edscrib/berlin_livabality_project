@@ -17,12 +17,10 @@
 ## 📁 Database Overview
 Main district-related tables reviewed:
 
-`banks`, `bus_tram_stops`, `crime_statistics`, `districts`, `districts_pop_stat`,  
-`hospitals`, `kindergartens`, `land_prices`, `long_term_listings`,  
-`milieuschutz_protection_zones`, `parks`, `pharmacies`, `playgrounds`,  
-`pools`, `regional_statistics`, `rent_stats_per_neighborhood`,  
-`schools`, `short_term_listings`, `ubahn`, `universities`,  
-`venues`, `vet_clinics`, `social_clubs_activities`, `post_offices`.
+`banks`, `bike_lanes`, `bus_tram_stops`, `crime_statistics`, `dental_offices`, `district_level_aggregated`, `districts`, `districts_pop_stat`, `gyms`, `hospitals_refactored`, `kindergartens`, `land_prices`, `long_term_listings`, `malls`, `milieuschutz_protection_zones`, `neighborhoods`, `parks`, `pharmacies`, `playgrounds`, `pools`, `pools_refactored`, `post_offices`, `regional_statistics`, `rent_stats_per_neighborhood`, `sbahn`, `schools`, `short_term_listings`, `social_clubs_activities`, `supermarkets`, `theaters`, `ubahn`, `universities`, `venues`, `veterinary_clinics`
+
+*New tables are under development.*
+
 
 ## Methodology
 
@@ -42,9 +40,27 @@ This coefficient represents how much larger or smaller a district is compared to
 
 ### 2. Population Coefficient Calculation
 
+To normalize metrics relative to the number of inhabitants in each district, a population coefficient was calculated.  
+This allows comparisons that account for varying population densities.
+
+1. **Population Calculation**  
+   The total population of each district was obtained from demographic data.
+
+2. **Average Population**  
+   The average population across all districts was computed.
+
+3. **Coefficient Assignment**  
+   Each district was assigned a `population_coefficient` using the formula:
+
+  $$
+\text{Coefficient}_{\text{district}} = \frac{\text{Population}_{\text{district}}}{\text{Population}_{\text{average}}}
+$$
+
+This coefficient expresses how densely populated a district is relative to the city average.  
+It serves as a scaling factor when evaluating metrics influenced by population size.
 
 #### Database Implementation
-To optimize performance, these calculations of area coefficient are performed directly in the database using PostGIS. The SQL script used to create and populate the table is located at `features/creating_district_attributes.sql`. The results are stored in a persistent table named **`berlin_source_data.district_attributes`**, which contains the `district_id`, `area_sq_km`, and `area_coefficient`, `inhabitants` and `population_coefficient` eliminating the need for repeated calculations.
+To optimize performance, these calculations of area coefficient and population coefficient are performed directly in the database using PostGIS. The SQL script used to create and populate the table is located at `features/creating_district_attributes.sql`. The results are stored in a persistent table named **`berlin_source_data.district_attributes`**, which contains the `district_id`, `area_sq_km`, `area_coefficient`, `inhabitants` and `population_coefficient` eliminating the need for repeated calculations.
 
 ### 3. Centralized Feature Table
 
@@ -136,7 +152,7 @@ The SQL script used to create this table is located at `features/creating_distri
 | `#pools_accessible` | District with **high gym availability** per km² and per population, meaning gyms are easily accessible to residents. | `pools` | `num_pools / area_km2 > 50th percentile AND num_pools / (inhabitants / 1000) > 50th percentile` |
 | `#low_sport_coverage` | District below median levels across all sporty metrics, indicating **limited access** to sport infrastructure. | `pools`, `social_clubs_activities`, `gyms` | If **none** of the above sporty labels apply. |
 | `#excellent_healthcare_access`| A top-tier tag assigned only to districts offering comprehensive medical coverage.| (Derived) | It requires the district to have **all three** of the following: a high hospital density, a high density of pharmacies, AND a high density of dental clinics. This tag supersedes the individual healthcare tags below.  |
-| `#high_hospital_density` | Characterizes a district with a high density of hospitals per square kilometer, indicating good access to inpatient and emergency care. This tag is assigned if the district does not qualify for the top-tier `#excellent_healthcare_access` tag.| `hospitals`| `Hospital count > (Average hospital count × Area coefficient)` |
+| `#high_hospital_density` | Characterizes a district with a high density of hospitals per square kilometer, indicating good access to inpatient and emergency care. This tag is assigned if the district does not qualify for the top-tier `#excellent_healthcare_access` tag.| `hospitals_refactored`| `Hospital count > (Average hospital count × Area coefficient)` |
 | `#many_dental_clinics` | Characterizes a district with a high density of dental clinics per capita. This tag is assigned if the district does not qualify for the top-tier `#excellent_healthcare_access` tag. | `dental_offices` | `Dental office count > (Average dental office count × Population coefficient)` |
 | `#many_pharmacies` | Characterizes a district with a high density of pharmacies per capita, ensuring convenient access to medication for residents. This tag is assigned if the district does not qualify for the top-tier `#excellent_healthcare_access` tag. | `pharmacies` | `Pharmacy count > (Average pharmacy count × Population coefficient)` |
 | `#sunday_pharmacy_access` | Indicates that the district has at least one pharmacy regularly open on Sundays (excluding rotating emergency pharmacies). This tag is independant.| `pharmacies` (requires filtering opening hours) | `Count of pharmacies open on Sunday > 0` |
