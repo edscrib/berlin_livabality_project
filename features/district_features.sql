@@ -19,7 +19,11 @@ CREATE TABLE berlin_labels.district_features AS (
         -- Sport-related features
         COALESCE(sc.num_sport_clubs, 0) AS num_sport_clubs,
         COALESCE(g.num_gyms, 0) AS num_gyms,
-        COALESCE(p.num_pools, 0) AS num_pools
+        COALESCE(p.num_pools, 0) AS num_pools,
+        -- Healthcare columns
+        COALESCE(h.hospital_count, 0) AS hospital_count,
+        COALESCE(ph.pharmacy_count, 0) AS pharmacy_count,
+        COALESCE(de.dental_office_count, 0) AS dental_office_count
     FROM
         berlin_source_data.districts d
     -- Subquery for bus/tram stops
@@ -84,6 +88,24 @@ CREATE TABLE berlin_labels.district_features AS (
            OR sport IS NOT NULL
         GROUP BY district_id
     ) sc ON d.district_id = sc.district_id
+    -- Subquery for Hospitals
+    LEFT JOIN (
+        SELECT district_id, COUNT(DISTINCT hospital_id) AS hospital_count
+        FROM berlin_source_data.hospitals_refactored
+        GROUP BY district_id
+    ) h ON d.district_id = h.district_id
+    -- Subquery for Pharmacies
+    LEFT JOIN (
+        SELECT district_id, COUNT(DISTINCT pharmacy_id) AS pharmacy_count
+        FROM berlin_source_data.pharmacies
+        GROUP BY district_id
+    ) ph ON d.district_id = ph.district_id
+    -- Subquery for Dental Offices
+    LEFT JOIN (
+        SELECT district_id, COUNT(DISTINCT osm_id) AS dental_office_count
+        FROM berlin_source_data.dental_offices
+        GROUP BY district_id
+    ) de ON d.district_id = de.district_id
 );
 
 -- 4. Revert to the original user role.

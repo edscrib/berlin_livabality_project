@@ -93,3 +93,19 @@ This is an **independent tag** designed to specifically identify major shopping 
 * **Tag Assignment**: If the condition is met, the district receives the **`#shopping_destination`** tag. This tag can be assigned in addition to any other amenity tags a district may have.
 
 **Current Implementation Status**: The script at `labels-yelnikova/script_accesebility_full.ipynb` fully implements this logic. The resulting tag is formatted and appended to the central **`berlin_labels.district_labels_new`** table.
+
+### 4. Healthcare Tagging Logic
+
+This logic evaluates the availability and density of healthcare facilities within the `Health & Amenities` category.
+
+* **Normalization**: Density calculations use the **Area Coefficient** for hospitals (`#high_hospital_density`) and the **Population Coefficient** for distributed services like pharmacies (`#many_pharmacies`) and dental clinics (`#many_dental_clinics`) to ensure fair comparisons.
+
+* **Individual Tag Assignment**: Specific tags are assigned based on exceeding scaled thresholds or simple presence:
+    * `#high_hospital_density`: Assigned if `Hospital count > (Average count × Area coefficient)`.
+    * `#many_pharmacies`: Assigned if `Pharmacy count > (Average count × Population coefficient)`.
+    * `#many_dental_clinics`: Assigned if `Dental office count > (Average count × Population coefficient)`.
+    * `#sunday_pharmacy_access`: An independent tag assigned if `Count of pharmacies open on Sunday > 0` (excluding rotating emergency pharmacies).
+
+* **Composite Tag (Planned)**: A top-tier `#comprehensive_healthcare` tag is planned. Its logic will require a district to meet criteria for basic healthcare (pharmacies + practices), hospitals, and dental clinics.
+
+**Current Implementation Status**: The logic for the individual healthcare tags listed above has been implemented in the script `labels-yelnikova/script_healthcare.ipynb`. However, the final tags **have not yet been uploaded** to the `berlin_labels.district_labels_new` table. This step is pending the availability of the `praxises` table, which is required to calculate the complete composite tag logic.
