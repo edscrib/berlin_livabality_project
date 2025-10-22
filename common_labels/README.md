@@ -17,12 +17,10 @@
 ## 📁 Database Overview
 Main district-related tables reviewed:
 
-`banks`, `bus_tram_stops`, `crime_statistics`, `districts`, `districts_pop_stat`,  
-`hospitals`, `kindergartens`, `land_prices`, `long_term_listings`,  
-`milieuschutz_protection_zones`, `parks`, `pharmacies`, `playgrounds`,  
-`pools`, `regional_statistics`, `rent_stats_per_neighborhood`,  
-`schools`, `short_term_listings`, `ubahn`, `universities`,  
-`venues`, `vet_clinics`, `social_clubs_activities`, `post_offices`.
+`banks`, `bike_lanes`, `bus_tram_stops`, `crime_statistics`, `dental_offices`, `district_level_aggregated`, `districts`, `districts_pop_stat`, `gyms`, `hospitals_refactored`, `kindergartens`, `land_prices`, `long_term_listings`, `malls`, `milieuschutz_protection_zones`, `neighborhoods`, `parks`, `pharmacies`, `playgrounds`, `pools`, `pools_refactored`, `post_offices`, `regional_statistics`, `rent_stats_per_neighborhood`, `sbahn`, `schools`, `short_term_listings`, `social_clubs_activities`, `supermarkets`, `theaters`, `ubahn`, `universities`, `venues`, `veterinary_clinics`
+
+*New tables are under development.*
+
 
 ## Methodology
 
