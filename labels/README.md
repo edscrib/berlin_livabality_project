@@ -60,15 +60,18 @@ The SQL script used to create this table is located at `labels-yelnikova/creatin
 ## Detailed Tagging Logic
 ### 1. Transport Hub Tagging Logic
 
-All tags discussed in this section (`#public_transport_hub`, `#bus_tram_hub`, `#uban_hub`) are part of the **Mobility** category in the overall tag taxonomy. A hierarchical logic was established to identify and assign these tags based on the quality of a district's public transport infrastructure.
+All tags discussed in this section (`#public_transport_hub`, `#bus_tram_hub`, `#uban_hub`, `#sbahn_hub`) are part of the **Mobility & Accessibility** category. A hierarchical logic was established to identify and assign these tags based on the quality of a district's public transport infrastructure.
 
-1.  **Hub Identification Rule**: A district is considered a "hub" for a specific transport type if its total number of stops/stations exceeds a dynamically scaled threshold. The rule is:
+* **Hub Identification Rule**: A district is considered a "hub" for a specific transport type if its total number of stops/stations exceeds a dynamically scaled threshold. The rule is:
     **`Actual Count > (Average Count × Area Coefficient)`**
 
-2.  **Tagging Hierarchy**: To avoid redundancy, the following hierarchy will be applied:
-    * **`#public_transport_hub`**: Assigned only if a district meets the hub criteria for **both** bus/tram **AND** U-Bahn networks.
-    * **`#bus_tram_hub` / `#uban_hub`**: These more specific tags are assigned only if a district qualifies as a hub for one transport type, but not both. A district tagged as `#public_transport_hub` will not receive these secondary tags.
-3. **Current Implementation Status**: The script at `labels-yelnikova/script_transport_full.ipynb` now fully implements the hub identification rule and the final tagging hierarchy. The resulting tags are formatted and appended to the central **`berlin_labels.district_labels_new`** table.
+* **Tagging Hierarchy**: To avoid redundancy, the following hierarchy is applied, assigning only the highest-ranking tag a district qualifies for:
+    * **`#public_transport_hub`**: Assigned only if a district meets the hub criteria for **all three** main transport types: Bus/Tram **AND** U-Bahn **AND** S-Bahn.
+    * **`#bus_tram_hub`**: Assigned if a district is a hub **only** for Bus/Tram.
+    * **`#uban_hub`**: Assigned if a district is a hub **only** for U-Bahn.
+    * **`#sbahn_hub`**: Assigned if a district is a hub **only** for S-Bahn.
+
+* **Current Implementation Status**: The script at `labels-yelnikova/script_transport_full.ipynb` now fully implements the hub identification rule and the final tagging hierarchy for all four tags. The resulting tags are formatted and appended to the central **`berlin_labels.district_labels_new`** table.
 
 ### 2. Accessibility Tagging Logic
 
