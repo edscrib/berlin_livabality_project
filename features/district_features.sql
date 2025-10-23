@@ -26,7 +26,10 @@ CREATE TABLE berlin_labels.district_features AS (
         COALESCE(ph.pharmacy_count, 0) AS pharmacy_count,
         COALESCE(de.dental_office_count, 0) AS dental_office_count,
         -- Crime column (latest year)
-        COALESCE(cr.total_crime_cases_latest_year, 0) AS total_crime_cases_latest_year
+        COALESCE(cr.total_crime_cases_latest_year, 0) AS total_crime_cases_latest_year,
+        -- Bike lanes columns (ADDED)
+        COALESCE(bl.bike_lane_count, 0) AS bike_lane_count,       
+        COALESCE(bl.total_bike_lane_km, 0) AS total_bike_lane_km 
     FROM
         berlin_source_data.districts d
     -- Subquery for bus/tram stops
@@ -109,6 +112,15 @@ CREATE TABLE berlin_labels.district_features AS (
         GROUP BY
             district_id
     ) cr ON d.district_id = cr.district_id
+    -- Subquery for Bike Lanes 
+    LEFT JOIN (
+        SELECT
+            district_id,
+            COUNT(DISTINCT bikelane_id) AS bike_lane_count,
+            SUM(length_m)/1000 AS total_bike_lane_km
+        FROM berlin_source_data.bike_lanes
+        GROUP BY district_id
+    ) bl ON d.district_id = bl.district_id
 );
 
 -- 4. Revert to the original user role (good practice).
