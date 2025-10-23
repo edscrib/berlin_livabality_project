@@ -1,4 +1,4 @@
-# Berlin District Analysis & Labeling
+# Berlin District Analysis & Labeling (YANA)
 
 ## Project Overview
 
@@ -60,15 +60,18 @@ The SQL script used to create this table is located at `labels-yelnikova/creatin
 ## Detailed Tagging Logic
 ### 1. Transport Hub Tagging Logic
 
-All tags discussed in this section (`#public_transport_hub`, `#bus_tram_hub`, `#uban_hub`) are part of the **Mobility** category in the overall tag taxonomy. A hierarchical logic was established to identify and assign these tags based on the quality of a district's public transport infrastructure.
+All tags discussed in this section (`#public_transport_hub`, `#bus_tram_hub`, `#uban_hub`, `#sbahn_hub`) are part of the **Mobility & Accessibility** category. A hierarchical logic was established to identify and assign these tags based on the quality of a district's public transport infrastructure.
 
-1.  **Hub Identification Rule**: A district is considered a "hub" for a specific transport type if its total number of stops/stations exceeds a dynamically scaled threshold. The rule is:
+* **Hub Identification Rule**: A district is considered a "hub" for a specific transport type if its total number of stops/stations exceeds a dynamically scaled threshold. The rule is:
     **`Actual Count > (Average Count × Area Coefficient)`**
 
-2.  **Tagging Hierarchy**: To avoid redundancy, the following hierarchy will be applied:
-    * **`#public_transport_hub`**: Assigned only if a district meets the hub criteria for **both** bus/tram **AND** U-Bahn networks.
-    * **`#bus_tram_hub` / `#uban_hub`**: These more specific tags are assigned only if a district qualifies as a hub for one transport type, but not both. A district tagged as `#public_transport_hub` will not receive these secondary tags.
-3. **Current Implementation Status**: The script at `labels-yelnikova/script_transport_full.ipynb` now fully implements the hub identification rule and the final tagging hierarchy. The resulting tags are formatted and appended to the central **`berlin_labels.district_labels_new`** table.
+* **Tagging Hierarchy**: To avoid redundancy, the following hierarchy is applied, assigning only the highest-ranking tag a district qualifies for:
+    * **`#public_transport_hub`**: Assigned only if a district meets the hub criteria for **all three** main transport types: Bus/Tram **AND** U-Bahn **AND** S-Bahn.
+    * **`#bus_tram_hub`**: Assigned if a district is a hub **only** for Bus/Tram.
+    * **`#uban_hub`**: Assigned if a district is a hub **only** for U-Bahn.
+    * **`#sbahn_hub`**: Assigned if a district is a hub **only** for S-Bahn.
+
+* **Current Implementation Status**: The script at `labels-yelnikova/script_transport_full.ipynb` now fully implements the hub identification rule and the final tagging hierarchy for all four tags. The resulting tags are formatted and appended to the central **`berlin_labels.district_labels_new`** table.
 
 ### 2. Accessibility Tagging Logic
 
@@ -93,3 +96,29 @@ This is an **independent tag** designed to specifically identify major shopping 
 * **Tag Assignment**: If the condition is met, the district receives the **`#shopping_destination`** tag. This tag can be assigned in addition to any other amenity tags a district may have.
 
 **Current Implementation Status**: The script at `labels-yelnikova/script_accesebility_full.ipynb` fully implements this logic. The resulting tag is formatted and appended to the central **`berlin_labels.district_labels_new`** table.
+
+### 4. Healthcare Tagging Logic
+
+This logic evaluates the availability and density of healthcare facilities within the `Health & Amenities` category.
+
+* **Normalization**: Density calculations use the **Area Coefficient** for hospitals (`#high_hospital_density`) and the **Population Coefficient** for distributed services like pharmacies (`#many_pharmacies`) and dental clinics (`#many_dental_clinics`) to ensure fair comparisons.
+
+* **Individual Tag Assignment**: Specific tags are assigned based on exceeding scaled thresholds or simple presence:
+    * `#high_hospital_density`: Assigned if `Hospital count > (Average count × Area coefficient)`.
+    * `#many_pharmacies`: Assigned if `Pharmacy count > (Average count × Population coefficient)`.
+    * `#many_dental_clinics`: Assigned if `Dental office count > (Average count × Population coefficient)`.
+    * `#sunday_pharmacy_access`: An independent tag assigned if `Count of pharmacies open on Sunday > 0` (excluding rotating emergency pharmacies).
+
+* **Composite Tag (Planned)**: A top-tier `#comprehensive_healthcare` tag is planned. Its logic will require a district to meet criteria for basic healthcare (pharmacies + practices), hospitals, and dental clinics.
+
+**Current Implementation Status**: The logic for the individual healthcare tags listed above has been implemented in the script `labels-yelnikova/script_healthcare.ipynb`. However, the final tags **have not yet been uploaded** to the `berlin_labels.district_labels_new` table. This step is pending the availability of the `praxises` table, which is required to calculate the complete composite tag logic.
+
+### 5. Crime Rate Tagging Logic
+
+This logic identifies districts with the lowest crime rates within the **`Community & Lifestyle`** category.
+
+* **Identification Rule**: The overall crime rate per 100,000 inhabitants (`crime_rate_100k`) is calculated for each district using the latest available year's data (`total_crime_cases_latest_year` / `inhabitants` * 100k).
+* **Threshold**: The 25th percentile of these crime rates across all districts is determined.
+* **Tag Assignment**: Districts with a `crime_rate_100k` **below** this 25th percentile threshold receive the **`#low_crime_rate`** tag.
+
+**Current Implementation Status**: The script at `labels-yelnikova/script_low_crime.ipynb` fully implements this logic. The resulting tag is formatted and appended to the central **`berlin_labels.district_labels_new`** table.

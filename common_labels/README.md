@@ -17,12 +17,10 @@
 ## 📁 Database Overview
 Main district-related tables reviewed:
 
-`banks`, `bus_tram_stops`, `crime_statistics`, `districts`, `districts_pop_stat`,  
-`hospitals`, `kindergartens`, `land_prices`, `long_term_listings`,  
-`milieuschutz_protection_zones`, `parks`, `pharmacies`, `playgrounds`,  
-`pools`, `regional_statistics`, `rent_stats_per_neighborhood`,  
-`schools`, `short_term_listings`, `ubahn`, `universities`,  
-`venues`, `vet_clinics`, `social_clubs_activities`, `post_offices`.
+`banks`, `bike_lanes`, `bus_tram_stops`, `crime_statistics`, `dental_offices`, `district_level_aggregated`, `districts`, `districts_pop_stat`, `gyms`, `hospitals_refactored`, `kindergartens`, `land_prices`, `long_term_listings`, `malls`, `milieuschutz_protection_zones`, `neighborhoods`, `parks`, `pharmacies`, `playgrounds`, `pools`, `pools_refactored`, `post_offices`, `regional_statistics`, `rent_stats_per_neighborhood`, `sbahn`, `schools`, `short_term_listings`, `social_clubs_activities`, `supermarkets`, `theaters`, `ubahn`, `universities`, `venues`, `veterinary_clinics`
+
+*New tables are under development.*
+
 
 ## Methodology
 
@@ -111,7 +109,7 @@ The SQL script used to create this table is located at `features/creating_distri
 | `#family_friendly` | Safe and calm areas with parks, schools, playgrounds | `schools`, `parks`, `playgrounds`, `kindergartens`, `crime_statistics` | |
 | `#many_playgrounds` | High density of playgrounds. | `playgrounds` |  |
 | `#pet_friendly` | Pet services and open spaces | `vet_clinics`, `parks`, `social_clubs_activities` |  |
-| `#low_crime_rate` | Low crime rate districts | `crime_statistics` |  |
+| `#low_crime_rate` | Low crime rate districts | `crime_statistics` | Assigned if the district's overall `crime_rate_100k` (total cases / inhabitants * 100k) for the latest year in DB is **below the 25th percentile** of the rates across all districts. |
 
 ---
 
@@ -139,9 +137,10 @@ The SQL script used to create this table is located at `features/creating_distri
 | `#medium_bike_infrastructure`  | District with a moderate level of cycling infrastructure — bike lanes are present but not evenly distributed or less accessible relative to area and population. | `bikelanes` | `25th percentile ≤ bike_lane_score < 50th percentile`|
 | `#low_bike_infrastructure` | District with limited cycling infrastructure, where bike lane density and accessibility are below the 25th percentile of all districts.  | `bikelanes` | `bike_lane_score < 25th percentile`|
 | `#car_friendly` | Characterized by infrastructure that makes private vehicle use convenient. This typically includes better availability of public parking and easy access to major highways or arterial roads. | `parking (Note: This table is not yet in the database)` |  |
-| `#public_transport_hub` |  A top-tier connection point where multiple modes of public transport (e.g., U-Bahn, Bus, Tram) intersect, offering excellent connectivity across the city. This tag identifies the best-connected districts.| `ubahn`, `bus_tram_stops` | `A district receives this tag only if it qualifies as a hub for both bus/tram AND U-Bahn networks simultaneously. The rule for each is: Actual Count > (Average Count × Area Coefficient).` |
-| `#uban_hub` |  A district with a significantly high density of U-Bahn stations, characterized by excellent subway access and often the intersection of multiple lines for easy transfers.| `ubahn` | `A district receives this tag if its uban_station_count > (average_station_count × area_coefficient), but it does not also qualify as a #bus_tram_hub.` |
-| `#bus_tram_hub` | A district with a significantly high density of bus and tram stops, serving as a key interchange for numerous surface-level transport lines. | `bus_tram_stops` | `A district receives this tag if its bus_tram_stop_count > (average_stop_count × area_coefficient), but it does not also qualify as an #uban_hub.` |
+| `#public_transport_hub` | A top-tier connection point offering excellent connectivity across all modes. Assigned to districts that are hubs for **all three** main public transport types (Bus/Tram, U-Bahn, **AND** S-Bahn). Supersedes individual hub tags. | `ubahn`, `bus_tram_stops`, `sbahn` | `Hub Type Count == 3`, where `Hub Type Count` is the sum of boolean results for each transport type based on `Actual Count > (Average Count × Area Coefficient)`.                      |
+| `#uban_hub`             | A district with significantly high U-Bahn access. Not assigned if `#public_transport_hub` applies.                                         | `ubahn`   | The rule for it is:  `Actual Count > (Average Count × Area Coefficient)`                                                                     |
+| `#bus_tram_hub`         | A district with significantly high bus and tram access. Not assigned if `#public_transport_hub` applies.                                   | `bus_tram_stops`| The rule for it is:  `Actual Count > (Average Count × Area Coefficient)`                                                                 |
+| `#sbahn_hub`            | A district with significantly high S-Bahn access. Not assigned if `#public_transport_hub` applies.                                         | `sbahn`   | The rule for it is:  `Actual Count > (Average Count × Area Coefficient)`                                                                     |                                                                                           |
 | `#commuter_zone` | Describes a residential district, often on the outskirts, that offers excellent and fast transport connections (e.g., via S-Bahn, Regionalbahn, or highway) to the city center. It's ideal for commuters who work centrally but prefer to live in a quieter area.|  | |
 | `#remote` | Identifies a district that is not only geographically distant but also poorly connected to the city center. Travel to and from the area is generally inconvenient and time-consuming due to a lack of fast or frequent transport links. |  |  |
 
@@ -156,10 +155,11 @@ The SQL script used to create this table is located at `features/creating_distri
 | `#gyms_accessible` | District with **high gym availability** per km² and per population, meaning gyms are easily accessible to residents. | `gyms` | `num_gyms / area_km2 > 50th percentile AND num_gyms / (inhabitants / 1000) > 50th percentile` |
 | `#pools_accessible` | District with **high gym availability** per km² and per population, meaning gyms are easily accessible to residents. | `pools` | `num_pools / area_km2 > 50th percentile AND num_pools / (inhabitants / 1000) > 50th percentile` |
 | `#low_sport_coverage` | District below median levels across all sporty metrics, indicating **limited access** to sport infrastructure. | `pools`, `social_clubs_activities`, `gyms` | If **none** of the above sporty labels apply. |
-| `#excellent_healthcare_access`| A top-tier tag assigned only to districts offering comprehensive medical coverage.| (Derived) | It requires the district to have **all three** of the following: a hospital nearby, a high density of pharmacies, AND a high density of dental clinics. This tag supersedes the individual healthcare tags below.  |
-| `#hospitals_nearby` | Indicates that a district contains or is in close proximity to a hospital. This tag is assigned if the district does not qualify for the top-tier `#excellent_healthcare_access` tag. | `hospitals` |
-| `#many_pharmacies` | Characterizes a district with a high, size-adjusted density of pharmacies. This tag is assigned if the district does not qualify for the top-tier `#excellent_healthcare_access` tag. | `pharmacies` |
-| `#many_dental_clinics`| Characterizes a district with a high, size-adjusted density of dental clinics. This tag is assigned if the district does not qualify for the top-tier `#excellent_healthcare_access` tag. | `dental_offices` |
+| `#excellent_healthcare_access`| A top-tier tag assigned only to districts offering comprehensive medical coverage.| (Derived) | It requires the district to have **all three** of the following: a high hospital density, a high density of pharmacies, AND a high density of dental clinics. This tag supersedes the individual healthcare tags below.  |
+| `#high_hospital_density` | Characterizes a district with a high density of hospitals per square kilometer, indicating good access to inpatient and emergency care. This tag is assigned if the district does not qualify for the top-tier `#excellent_healthcare_access` tag.| `hospitals_refactored`| `Hospital count > (Average hospital count × Area coefficient)` |
+| `#many_dental_clinics` | Characterizes a district with a high density of dental clinics per capita. This tag is assigned if the district does not qualify for the top-tier `#excellent_healthcare_access` tag. | `dental_offices` | `Dental office count > (Average dental office count × Population coefficient)` |
+| `#many_pharmacies` | Characterizes a district with a high density of pharmacies per capita, ensuring convenient access to medication for residents. This tag is assigned if the district does not qualify for the top-tier `#excellent_healthcare_access` tag. | `pharmacies` | `Pharmacy count > (Average pharmacy count × Population coefficient)` |
+| `#sunday_pharmacy_access` | Indicates that the district has at least one pharmacy regularly open on Sundays (excluding rotating emergency pharmacies). This tag is independant.| `pharmacies` (requires filtering opening hours) | `Count of pharmacies open on Sunday > 0` |
 | `#daily_convenience` | Assigned to districts that offer a good level of convenience for everyday life by being well-serviced in at least two of the three core amenity categories. | `banks`, `post_offices`, `supermarkets` | A district receives this tag if it achieves an amenity score of exactly 2. A district gets 1 point for each category (banks, post offices, supermarkets) where its `Actual Count > (Average Count × Area Coefficient)` |
 | `#highly_convenient` | Identifies districts that are exceptionally well-serviced across all three core amenities. This tag is **not assigned** if the district also qualifies for the top-tier `#commercial_hotspot` tag. | `banks`, `post_offices`, `supermarkets` | A district receives this tag if it achieves a **convenience score of exactly 3** but is not considered a mall hub. |
 | `#commercial_hotspot` | A top-tier tag for districts that excel in both daily convenience and as major retail centers. This tag is hierarchical and **supersedes** `#highly_convenient`. | `banks`, `post_offices`, `supermarkets`, `malls` | A district receives this tag only if it achieves a **convenience score of 3 AND** is also a "mall hub" (`Mall Count > Average Count × Area Coefficient`). |
