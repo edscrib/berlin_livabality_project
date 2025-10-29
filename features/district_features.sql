@@ -36,6 +36,9 @@ CREATE TABLE berlin_labels.district_features AS (
         COALESCE(bc.bar_count, 0) AS bar_count,             
         COALESCE(cc.cafe_count, 0) AS cafe_count          
      
+        -- Bike lanes columns (ADDED)
+        COALESCE(bl.bike_lane_count, 0) AS bike_lane_count,       
+        COALESCE(bl.total_bike_lane_km, 0) AS total_bike_lane_km 
     FROM
         berlin_source_data.districts d
     -- Subquery for bus/tram stops
@@ -188,6 +191,15 @@ CREATE TABLE berlin_labels.district_features AS (
         GROUP BY
             district_id
     ) cc ON d.district_id = cc.district_id
+    -- Subquery for Bike Lanes 
+    LEFT JOIN (
+        SELECT
+            district_id,
+            COUNT(DISTINCT bikelane_id) AS bike_lane_count,
+            SUM(length_m)/1000 AS total_bike_lane_km
+        FROM berlin_source_data.bike_lanes
+        GROUP BY district_id
+    ) bl ON d.district_id = bl.district_id
 );
 
 -- 4. Revert to the original user role (good practice).
