@@ -26,7 +26,19 @@ CREATE TABLE berlin_labels.district_features AS (
         COALESCE(ph.pharmacy_count, 0) AS pharmacy_count,
         COALESCE(de.dental_office_count, 0) AS dental_office_count,
         -- Crime column (latest year)
-        COALESCE(cr.total_crime_cases_latest_year, 0) AS total_crime_cases_latest_year
+        COALESCE(cr.total_crime_cases_latest_year, 0) AS total_crime_cases_latest_year,
+        -- Nightlife related features
+        COALESCE(ev.evening_venue_count, 0) AS evening_venue_count_9pm_11pm,
+        COALESCE(lv.late_venue_count, 0) AS late_venue_count_after_11pm,
+        COALESCE(nc.night_club_count, 0) AS night_club_count,
+        -- Venue related features
+        COALESCE(rc.restaurant_count, 0) AS restaurant_count, 
+        COALESCE(bc.bar_count, 0) AS bar_count,             
+        COALESCE(cc.cafe_count, 0) AS cafe_count          
+     
+        -- Bike lanes columns (ADDED)
+        COALESCE(bl.bike_lane_count, 0) AS bike_lane_count,       
+        COALESCE(bl.total_bike_lane_km, 0) AS total_bike_lane_km 
     FROM
         berlin_source_data.districts d
     -- Subquery for bus/tram stops
@@ -105,10 +117,89 @@ CREATE TABLE berlin_labels.district_features AS (
         FROM
             berlin_source_data.crime_statistics
         WHERE
-            year = (SELECT MAX(year) FROM berlin_source_data.crime_statistics) -- Filter for the latest year
+            year = (SELECT MAX(year) FROM berlin_source_data.crime_statistics)
         GROUP BY
             district_id
     ) cr ON d.district_id = cr.district_id
+    -- Subquery for Evening Venues (9pm-11pm) from 'venues' table
+    LEFT JOIN (
+        SELECT
+            district_id,
+            COUNT(*) AS evening_venue_count
+        FROM
+            berlin_source_data.venues
+        WHERE
+            operating_hours_category = 'Evening (9pm-11pm)'
+        GROUP BY
+            district_id
+    ) ev ON d.district_id = ev.district_id
+    -- Subquery for Late Venues (After 11pm) from 'venues' table
+    LEFT JOIN (
+        SELECT
+            district_id,
+            COUNT(*) AS late_venue_count
+        FROM
+            berlin_source_data.venues
+        WHERE
+            operating_hours_category = 'Late (After 11pm)'
+        GROUP BY
+            district_id
+    ) lv ON d.district_id = lv.district_id
+    -- Subquery for Night Clubs from 'night_clubs' table
+    LEFT JOIN (
+        SELECT
+            district_id,
+            COUNT(DISTINCT id) AS night_club_count
+        FROM
+            berlin_source_data.night_clubs
+        GROUP BY
+            district_id
+    ) nc ON d.district_id = nc.district_id
+    -- Subquery for Restaurants from 'venues' table
+    LEFT JOIN (
+        SELECT
+            district_id,
+            COUNT(DISTINCT venue_id) AS restaurant_count
+        FROM
+            berlin_source_data.venues
+        WHERE
+            category = 'restaurant'
+        GROUP BY
+            district_id
+    ) rc ON d.district_id = rc.district_id
+    -- Subquery for Bars from 'venues' table
+    LEFT JOIN (
+        SELECT
+            district_id,
+            COUNT(DISTINCT venue_id) AS bar_count
+        FROM
+            berlin_source_data.venues
+        WHERE
+            category = 'bar'
+        GROUP BY
+            district_id
+    ) bc ON d.district_id = bc.district_id
+    -- Subquery for Cafes from 'venues' table
+    LEFT JOIN (
+        SELECT
+            district_id,
+            COUNT(DISTINCT venue_id) AS cafe_count
+        FROM
+            berlin_source_data.venues
+        WHERE
+            category = 'cafe'
+        GROUP BY
+            district_id
+    ) cc ON d.district_id = cc.district_id
+    -- Subquery for Bike Lanes 
+    LEFT JOIN (
+        SELECT
+            district_id,
+            COUNT(DISTINCT bikelane_id) AS bike_lane_count,
+            SUM(length_m)/1000 AS total_bike_lane_km
+        FROM berlin_source_data.bike_lanes
+        GROUP BY district_id
+    ) bl ON d.district_id = bl.district_id
 );
 
 -- 4. Revert to the original user role (good practice).
