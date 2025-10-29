@@ -109,7 +109,7 @@ The SQL script used to create this table is located at `features/creating_distri
 | `#family_friendly` | Safe and calm areas with parks, schools, playgrounds | `schools`, `parks`, `playgrounds`, `kindergartens`, `crime_statistics` | |
 | `#many_playgrounds` | High density of playgrounds. | `playgrounds` |  |
 | `#pet_friendly` | Pet services and open spaces | `vet_clinics`, `parks`, `social_clubs_activities` |  |
-| `#low_crime_rate` | Low crime rate districts | `crime_statistics` |  |
+| `#low_crime_rate` | Low crime rate districts | `crime_statistics` | Assigned if the district's overall `crime_rate_100k` (total cases / inhabitants * 100k) for the latest year in DB is **below the 25th percentile** of the rates across all districts. |
 
 ---
 

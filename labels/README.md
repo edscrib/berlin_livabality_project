@@ -1,4 +1,4 @@
-# Berlin District Analysis & Labeling
+# Berlin District Analysis & Labeling (YANA)
 
 ## Project Overview
 
@@ -112,3 +112,13 @@ This logic evaluates the availability and density of healthcare facilities withi
 * **Composite Tag (Planned)**: A top-tier `#comprehensive_healthcare` tag is planned. Its logic will require a district to meet criteria for basic healthcare (pharmacies + practices), hospitals, and dental clinics.
 
 **Current Implementation Status**: The logic for the individual healthcare tags listed above has been implemented in the script `labels-yelnikova/script_healthcare.ipynb`. However, the final tags **have not yet been uploaded** to the `berlin_labels.district_labels_new` table. This step is pending the availability of the `praxises` table, which is required to calculate the complete composite tag logic.
+
+### 5. Crime Rate Tagging Logic
+
+This logic identifies districts with the lowest crime rates within the **`Community & Lifestyle`** category.
+
+* **Identification Rule**: The overall crime rate per 100,000 inhabitants (`crime_rate_100k`) is calculated for each district using the latest available year's data (`total_crime_cases_latest_year` / `inhabitants` * 100k).
+* **Threshold**: The 25th percentile of these crime rates across all districts is determined.
+* **Tag Assignment**: Districts with a `crime_rate_100k` **below** this 25th percentile threshold receive the **`#low_crime_rate`** tag.
+
+**Current Implementation Status**: The script at `labels-yelnikova/script_low_crime.ipynb` fully implements this logic. The resulting tag is formatted and appended to the central **`berlin_labels.district_labels_new`** table.
