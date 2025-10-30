@@ -99,9 +99,16 @@ The SQL script used to create this table is located at `features/creating_distri
 
 | Label | Description | Main Tables | Preliminary Logic |
 |--------|--------------|--------------|-------------------|
-| `#active_nightlife` | Lively area with many bars, clubs, and restaurants | `venues`, `social_clubs_activities`, (`night_clubs` should be added to DB) |  |
+| `#active_nightlife` | Top-tier nightlife hub. Has a high count of **both** night clubs AND late-night (post 11pm) venues. | (Derived) | It requires the district to have two of the following: `many_clubs` AND `many_late_venues` |
+| `#many_clubs` | High count of night clubs. (Used hierarchically if `#active_nightlife` is False). | `night_clubs` | `Actual Count > (Average Count × Area Coefficient)` |
+| `#many_late_venues` | High count of late-night (post 11pm) venues. (Used hierarchically if other nightlife tags are False). | `venues` | `Actual Count > (Average Count × Area Coefficient)` |
+| `#many_evening_venues` | **Independent Tag.** High count of evening (9pm-11pm) venues. Can be combined with other tags. | `venues` | `Actual Count > (Average Count × Area Coefficient)` |
+| `#dining_and_drinks_hub` | Top-tier dining hub. High count of **all three**: restaurants, bars, AND cafes. | (Derived) | It requires the district to have all three of the following: `many_restaurants` AND `many_bars` AND `many_cafes` |
+| `#good_venue_selection` | Strong dining & social scene. High count of **any two** of the three venue types (Rest, Bar, Cafe). | (Derived) | It requires the district to have two of the following: `many_restaurants`, `many_bars`, `many_cafes`  |
+| `#many_restaurants` | High count of restaurants. (Used hierarchically if **only** this one condition is met). | `venues` | `Actual Count > (Average Count × Area Coefficient * 1.5)` |
+| `#many_bars` | High count of bars. (Used hierarchically if **only** this one condition is met). | `venues` | `Actual Count > (Average Count × Area Coefficient * 1.5)` |
+| `#many_cafes` | High count of cafes. (Used hierarchically if **only** this one condition is met). | `venues` | `Actual Count > (Average Count × Area Coefficient * 1.5)` |
 | `#student_hub` | Concentration of students and universities | `universities`, `rent_stats_per_neighborhood` | |
-| `#diverse_dining` | High concentration of restaurants, cafes| `venues` |  |
 | `#cultural_hub` | Cultural density: museums, galleries, art spaces, theaters| `social_clubs_activities`, `theaters` (WiP), (`museum` should be added to DB) | |
 | `#historic` | Districts with heritage sites or protected buildings | `milieuschutz_protection_zones` | |
 | `#high_short_term_rentals` | High density of short-term rentals | `short_term_listings`|  |
