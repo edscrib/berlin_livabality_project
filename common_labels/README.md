@@ -102,10 +102,11 @@ The SQL script used to create this table is located at `features/creating_distri
 | `#active_nightlife` | Lively area with many bars, clubs, and restaurants | `venues`, `social_clubs_activities`, (`night_clubs` should be added to DB) |  |
 | `#student_hub` | Concentration of students and universities | `universities`, `rent_stats_per_neighborhood` | |
 | `#diverse_dining` | High concentration of restaurants, cafes| `venues` |  |
-| `#cultural_hub` | Cultural density: museums, galleries, art spaces, theaters| `social_clubs_activities`, `theaters` (WiP), (`museum` should be added to DB) | |
+| `#cultural_hub` | Cultural density: museums, galleries, art spaces, theaters| `social_clubs_activities`, `theaters`, (`museum` should be added to DB) |`culture_density = num_culture_places / area_sq_km`, `culture_per_1000 = num_culture_places / (inhabitants / 1000)` If both values are above the median (50th percentile) → label as `cultural_hub` Otherwise →no label|
 | `#historic` | Districts with heritage sites or protected buildings | `milieuschutz_protection_zones` | |
 | `#high_short_term_rentals` | High density of short-term rentals | `short_term_listings`|  |
-| `#art_district` | Coworking and artistic community areas | `social_clubs_activities` |  |
+| `#art_district` | Districts with a high concentration of art venues — art centers, dance studios, art clubs and creative spaces | `social_clubs_activities` |`art_density = num_art_places / area_sq_km`, `art_per_1000 = num_art_places / (inhabitants / 1000)` If both values are above the median (50th percentile) → label as `art_district` Otherwise → no label |
+| `#music_district` | Districts with a high concentration of music venues, studios and music schools | `social_clubs_activities` |`music_density = num_music_places / area_sq_km`, `music_per_1000 = num_music_places / (inhabitants / 1000)` If both values are above the median (50th percentile) → label as `music_district` Otherwise → no label |
 | `#family_friendly` | Safe and calm areas with parks, schools, playgrounds | `schools`, `parks`, `playgrounds`, `kindergartens`, `crime_statistics` | |
 | `#many_playgrounds` | High density of playgrounds. | `playgrounds` |  |
 | `#pet_friendly` | Pet services and open spaces | `vet_clinics`, `parks`, `social_clubs_activities` |  |
