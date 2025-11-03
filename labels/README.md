@@ -71,7 +71,7 @@ All tags discussed in this section (`#public_transport_hub`, `#bus_tram_hub`, `#
     * **`#uban_hub`**: Assigned if a district is a hub **only** for U-Bahn.
     * **`#sbahn_hub`**: Assigned if a district is a hub **only** for S-Bahn.
 
-* **Current Implementation Status**: The script at `labels-yelnikova/script_transport_full.ipynb` now fully implements the hub identification rule and the final tagging hierarchy for all four tags. The resulting tags are formatted and appended to the central **`berlin_labels.district_labels_new`** table.
+* **Current Implementation Status**: The script at `script_transport_full.ipynb` now fully implements the hub identification rule and the final tagging hierarchy for all four tags. The resulting tags are formatted and appended to the central **`berlin_labels.district_labels_new`** table.
 
 ### 2. Accessibility Tagging Logic
 
@@ -84,7 +84,7 @@ This logic evaluates the convenience of a district for everyday life based on a 
     * **`#highly_convenient` (Score: 3)**: Assigned to districts that score 3/3 on core amenities but are **not** mall hubs.
     * **`#daily_convenience` (Score: 2)**: Assigned to districts that score 2/3 on core amenities.
 
-**Current Implementation Status**: The script at `labels-yelnikova/script_accesebility_full.ipynb` fully implements this logic. The resulting tags are formatted and appended to the central **`berlin_labels.district_labels_new`** table.
+**Current Implementation Status**: The script at `script_accesebility_full.ipynb` fully implements this logic. The resulting tags are formatted and appended to the central **`berlin_labels.district_labels_new`** table.
 
 ### 3. Shopping Destination Tag Logic
 
@@ -95,7 +95,7 @@ This is an **independent tag** designed to specifically identify major shopping 
 
 * **Tag Assignment**: If the condition is met, the district receives the **`#shopping_destination`** tag. This tag can be assigned in addition to any other amenity tags a district may have.
 
-**Current Implementation Status**: The script at `labels-yelnikova/script_accesebility_full.ipynb` fully implements this logic. The resulting tag is formatted and appended to the central **`berlin_labels.district_labels_new`** table.
+**Current Implementation Status**: The script at `script_accesebility_full.ipynb` fully implements this logic. The resulting tag is formatted and appended to the central **`berlin_labels.district_labels_new`** table.
 
 ### 4. Healthcare Tagging Logic
 
@@ -111,7 +111,7 @@ This logic evaluates the availability and density of healthcare facilities withi
 
 * **Composite Tag (Planned)**: A top-tier `#comprehensive_healthcare` tag is planned. Its logic will require a district to meet criteria for basic healthcare (pharmacies + practices), hospitals, and dental clinics.
 
-**Current Implementation Status**: The logic for the individual healthcare tags listed above has been implemented in the script `labels-yelnikova/script_healthcare.ipynb`. However, the final tags **have not yet been uploaded** to the `berlin_labels.district_labels_new` table. This step is pending the availability of the `praxises` table, which is required to calculate the complete composite tag logic.
+**Current Implementation Status**: The logic for the individual healthcare tags listed above has been implemented in the script `script_healthcare.ipynb`. However, the final tags **have not yet been uploaded** to the `berlin_labels.district_labels_new` table. This step is pending the availability of the `praxises` table, which is required to calculate the complete composite tag logic.
 
 ### 5. Crime Rate Tagging Logic
 
@@ -121,4 +121,30 @@ This logic identifies districts with the lowest crime rates within the **`Commun
 * **Threshold**: The 25th percentile of these crime rates across all districts is determined.
 * **Tag Assignment**: Districts with a `crime_rate_100k` **below** this 25th percentile threshold receive the **`#low_crime_rate`** tag.
 
-**Current Implementation Status**: The script at `labels-yelnikova/script_low_crime.ipynb` fully implements this logic. The resulting tag is formatted and appended to the central **`berlin_labels.district_labels_new`** table.
+**Current Implementation Status**: The script at `script_low_crime.ipynb` fully implements this logic. The resulting tag is formatted and appended to the central **`berlin_labels.district_labels_new`** table.
+
+### 6. Nightlife Tagging Logic
+
+This logic assesses the density and variety of nightlife options within the **`Community & Lifestyle`** category.
+
+* **Normalization**: All density calculations use the **Area Coefficient** to ensure fair comparisons between districts of different sizes. The threshold is `Actual Count > (Average Count × Area Coefficient)`.
+* **Hierarchical Tag Assignment**: A primary tag is assigned based on a **priority system** built from two conditions (high club count, high late-venue count).
+    * `#active_nightlife`: Top-tier tag assigned if the district meets the criteria for **both** `#many_clubs` AND `#many_late_venues`.
+    * `#many_clubs`: Assigned if `#active_nightlife` is false, but the district meets the threshold for night clubs.
+    * `#many_late_venues`: Assigned if both of the above tags are false, but the district meets the threshold for late-night (post-11pm) venues.
+* **Independent Tag**:
+    * `#many_evening_venues`: An independent tag assigned if the district meets the threshold for evening (9pm-11pm) venues. This tag can be combined with one of the primary hierarchical tags (e.g., a district can be tagged as `#active_nightlife` and `#many_evening_venues`).
+
+**Current Implementation Status**: This logic is implemented in the script `script_community_and_lifestyle.ipynb`. The script processes all tags (including splitting combined tags into separate rows) and uploads them to the `berlin_labels.district_labels_new` table using a delete-then-insert method for this specific list of tags.
+
+### 7. Dining & Drinks Tagging Logic
+
+This logic identifies districts with a high concentration of dining and social venues, also within the **`Community & Lifestyle`** category.
+
+* **Normalization & Threshold**: Calculations use the **Area Coefficient** but apply a **stricter threshold** (`multiplier = 1.5`) to identify only the most significant hubs. The logic is `Actual Count > (Average Count × Area Coefficient × 1.5)`.
+* **Hierarchical Tag Assignment**: A single tag is assigned based on a 3-tier hierarchy, determined by how many venue types (Restaurants, Bars, Cafes) meet this stricter threshold.
+    * `#dining_and_drinks_hub`: Top-tier tag. Assigned if **all three** (Restaurants, Bars, AND Cafes) meet the threshold.
+    * `#good_venue_selection`: Mid-tier tag. Assigned if **any two** of the three types meet the threshold.
+    * `#many_restaurants` / `#many_bars` / `#many_cafes`: Base-tier tags. Assigned if **only one** of the three types (e.g., only restaurants) meets the threshold.
+
+**Current Implementation Status**: This logic is implemented in the same script as the nightlife tags (`script_community_and_lifestyle.ipynb`). The resulting tags are formatted and uploaded to the `berlin_labels.district_labels_new` table using the same process.
