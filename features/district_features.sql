@@ -34,11 +34,16 @@ CREATE TABLE berlin_labels.district_features AS (
         -- Venue related features
         COALESCE(rc.restaurant_count, 0) AS restaurant_count, 
         COALESCE(bc.bar_count, 0) AS bar_count,             
-        COALESCE(cc.cafe_count, 0) AS cafe_count          
+        COALESCE(cc.cafe_count, 0) AS cafe_count,         
      
-        -- Bike lanes columns (ADDED)
+        -- Bike lanes columns 
         COALESCE(bl.bike_lane_count, 0) AS bike_lane_count,       
-        COALESCE(bl.total_bike_lane_km, 0) AS total_bike_lane_km 
+        COALESCE(bl.total_bike_lane_km, 0) AS total_bike_lane_km,
+        
+        -- Cultural and Art/Music features
+        COALESCE(cu.num_culture_places, 0) AS num_culture_places,
+        COALESCE(am.num_art_places, 0) AS num_art_places,
+        COALESCE(am.num_music_places, 0) AS num_music_places
     FROM
         berlin_source_data.districts d
     -- Subquery for bus/tram stops
@@ -200,6 +205,52 @@ CREATE TABLE berlin_labels.district_features AS (
         FROM berlin_source_data.bike_lanes
         GROUP BY district_id
     ) bl ON d.district_id = bl.district_id
+    --  Cultural venues (including theaters)
+    LEFT JOIN (
+        SELECT 
+            sca.district_id,
+            COUNT(DISTINCT sca.club_id) + COALESCE(t.num_theaters, 0) AS num_culture_places
+        FROM berlin_source_data.social_clubs_activities sca
+        LEFT JOIN (
+            SELECT district_id, COUNT(DISTINCT theater_id) AS num_theaters
+            FROM berlin_source_data.theaters
+            GROUP BY district_id
+        ) t ON sca.district_id = t.district_id
+        WHERE 
+            sca.amenity IN ('community_centre', 'social_centre', 'social_club')
+            OR sca.club IN ('culture', 'history', 'academic', 'charity', 'politics', 'humanist')
+        GROUP BY sca.district_id, t.num_theaters
+    ) cu ON d.district_id = cu.district_id
+
+    --  Art and Music venues
+    LEFT JOIN (
+        SELECT 
+            district_id,
+            SUM(CASE WHEN art_type = 'art' THEN num_places ELSE 0 END) AS num_art_places,
+            SUM(CASE WHEN art_type = 'music' THEN num_places ELSE 0 END) AS num_music_places
+        FROM (
+            SELECT 
+                district_id,
+                CASE 
+                    WHEN amenity IN ('music_venue', 'music_school', 'studio') 
+                         OR club = 'music' THEN 'music'
+                    WHEN amenity IN ('dancing_school', 'events_venue', 'arts_centre') 
+                         OR club IN ('art', 'dance') THEN 'art'
+                    ELSE 'other'
+                END AS art_type,
+                COUNT(DISTINCT club_id) AS num_places
+            FROM berlin_source_data.social_clubs_activities
+            WHERE 
+                amenity IN (
+                    'arts_centre', 'events_venue', 
+                    'music_venue', 'music_school', 
+                    'dancing_school', 'studio'
+                )
+                OR club IN ('art', 'music', 'dance')
+            GROUP BY district_id, art_type
+        ) t
+        GROUP BY district_id
+    ) am ON d.district_id = am.district_id
 );
 
 -- 4. Revert to the original user role (good practice).
