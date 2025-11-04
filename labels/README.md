@@ -11,9 +11,7 @@ The detailed methodology for calculating and assigning tags is described below. 
 
 The list below shows the tables that are required to implement the logic for certain labels:
 
-* **`praxises`**: required for the `#healthcare` tag group (presence of medical practices) and `#family_friendly` (presence of pediatricians) labels.
 * **`parking`**, **`highway_access`**: required for the `#car_friendly` label.
-* **`night_clubs`**: required for the `#active_nightlife` label.
 * **`museums`**: required for the `#cultural_hub` label.
   
 ---
@@ -32,6 +30,26 @@ To account for significant differences in the geographical size of the districts
     $$
 
 This coefficient represents how much larger or smaller a district is compared to the average. It is used to create a scaled, fair threshold for evaluating metrics.
+
+### 2. Population Coefficient Calculation
+
+To normalize metrics relative to the number of inhabitants in each district, a population coefficient was calculated.  
+This allows comparisons that account for varying population densities.
+
+1. **Population Calculation**  
+   The total population of each district was obtained from demographic data.
+
+2. **Average Population**  
+   The average population across all districts was computed.
+
+3. **Coefficient Assignment**  
+   Each district was assigned a `population_coefficient` using the formula:
+
+  $$
+\text{Coefficient}_{\text{district}} = \frac{\text{Population}_{\text{district}}}{\text{Population}_{\text{average}}}
+$$
+
+This coefficient expresses how densely populated a district is relative to the city average. It serves as a scaling factor when evaluating metrics influenced by population size.
 
 #### Database Implementation
 To optimize performance, these calculations are performed directly in the database using PostGIS. The SQL script used to create and populate the table is located at `labels-yelnikova/creating_district_attributes.sql`. The results are stored in a persistent table named **`berlin_source_data.district_attributes`**, which contains the `district_id`, `area_sq_km`, and `area_coefficient`, eliminating the need for repeated calculations.
@@ -99,19 +117,29 @@ This is an **independent tag** designed to specifically identify major shopping 
 
 ### 4. Healthcare Tagging Logic
 
-This logic evaluates the availability and density of healthcare facilities within the `Health & Amenities` category.
+This logic evaluates the availability and density of healthcare facilities within the `Amenities & Services` category using a multi-layered, hierarchical approach. 
 
-* **Normalization**: Density calculations use the **Area Coefficient** for hospitals (`#high_hospital_density`) and the **Population Coefficient** for distributed services like pharmacies (`#many_pharmacies`) and dental clinics (`#many_dental_clinics`) to ensure fair comparisons.
+* **Normalization**: Density calculations use the **Area Coefficient** for facilities serving a wide area (Hospitals) and the **Population Coefficient** for services tied to local demand (Practices, Pharmacies, Dentists) to ensure fair comparisons.
 
-* **Individual Tag Assignment**: Specific tags are assigned based on exceeding scaled thresholds or simple presence:
-    * `#high_hospital_density`: Assigned if `Hospital count > (Average count × Area coefficient)`.
-    * `#many_pharmacies`: Assigned if `Pharmacy count > (Average count × Population coefficient)`.
-    * `#many_dental_clinics`: Assigned if `Dental office count > (Average count × Population coefficient)`.
-    * `#sunday_pharmacy_access`: An independent tag assigned if `Count of pharmacies open on Sunday > 0` (excluding rotating emergency pharmacies).
+* **Base Tag Assignment**: Specific tags are assigned based on scores (weighted capacity) or counts, exceeding the scaled average threshold:
+    * `#high_hospital_density`: Assigned if `Hospital count > (Average count × Area Coefficient)`.
+    * `#many_pharmacies`: Assigned if `Pharmacy count > (Average count × Population Coefficient)`.
+    * `#many_dental_clinics`: Assigned if `Dental office count > (Average count × Population Coefficient)`.
+    * `#strong_primary_adult_care`: Assigned if `Adult Primary Care Score > (Average Score × Population Coefficient)`.
+    * `#strong_pediatric_care`: Assigned if `Pediatric Care Score > (Average Score × Population Coefficient)`.
+    * `#specialist_hub`: Assigned if `Specialist Score > (Average Score × Population Coefficient)`.
+    * `#sunday_pharmacy_access`: An independent tag assigned if `Count of pharmacies open on Sunday > 0`.
 
-* **Composite Tag (Planned)**: A top-tier `#comprehensive_healthcare` tag is planned. Its logic will require a district to meet criteria for basic healthcare (pharmacies + practices), hospitals, and dental clinics.
+* **Composite Tag Logic (Tier 2 and Tier 3)**: Higher-level tags consolidate the base tags, and a strict hierarchical cleanup is applied to simplify the final output.
 
-**Current Implementation Status**: The logic for the individual healthcare tags listed above has been implemented in the script `script_healthcare.ipynb`. However, the final tags **have not yet been uploaded** to the `berlin_labels.district_labels_new` table. This step is pending the availability of the `praxises` table, which is required to calculate the complete composite tag logic.
+    * **Tier 2: `#core_primary_care_hub`**: Indicates high density in both Adult Primary Care and Pediatric Care. **Condition:** Requires `#strong_primary_adult_care` AND `#strong_pediatric_care`.
+    * **Tier 3: `#full_spectrum_healthcare` (Top-Tier)**: Indicates a district meets criteria for all five key healthcare pillars (Practices, Specialists, Pharmacies, Dentists, and Hospitals). **Condition:** Requires `#core_primary_care_hub` AND `#specialist_hub` AND `#many_pharmacies` AND `#many_dental_clinics` AND `#high_hospital_density`.
+
+* **Hierarchical Cleanup Rule**: If a higher-level composite tag is assigned, all component tags used to calculate it are suppressed (`FALSE`) in the final output.
+    * If `#core_primary_care_hub` is assigned, `#strong_primary_adult_care` and `#strong_pediatric_care` are suppressed.
+    * If `#full_spectrum_healthcare` is assigned, all component tags (Tier 1 and Tier 2) are suppressed.
+ 
+**Current Implementation Status**: The script at `script_healthcare.ipynb` fully implements this logic. The resulting tag is formatted and appended to the central **`berlin_labels.district_labels_new`** table.
 
 ### 5. Crime Rate Tagging Logic
 
