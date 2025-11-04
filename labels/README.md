@@ -11,9 +11,7 @@ The detailed methodology for calculating and assigning tags is described below. 
 
 The list below shows the tables that are required to implement the logic for certain labels:
 
-* **`praxises`**: required for the `#healthcare` tag group (presence of medical practices) and `#family_friendly` (presence of pediatricians) labels.
 * **`parking`**, **`highway_access`**: required for the `#car_friendly` label.
-* **`night_clubs`**: required for the `#active_nightlife` label.
 * **`museums`**: required for the `#cultural_hub` label.
   
 ---
