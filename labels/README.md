@@ -117,7 +117,7 @@ This is an **independent tag** designed to specifically identify major shopping 
 
 ### 4. Healthcare Tagging Logic
 
-This logic evaluates the availability and density of healthcare facilities within the `Health & Amenities` category using a multi-layered, hierarchical approach. 
+This logic evaluates the availability and density of healthcare facilities within the `Amenities & Services` category using a multi-layered, hierarchical approach. 
 
 * **Normalization**: Density calculations use the **Area Coefficient** for facilities serving a wide area (Hospitals) and the **Population Coefficient** for services tied to local demand (Practices, Pharmacies, Dentists) to ensure fair comparisons.
 
