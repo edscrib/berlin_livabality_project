@@ -31,6 +31,26 @@ To account for significant differences in the geographical size of the districts
 
 This coefficient represents how much larger or smaller a district is compared to the average. It is used to create a scaled, fair threshold for evaluating metrics.
 
+### 2. Population Coefficient Calculation
+
+To normalize metrics relative to the number of inhabitants in each district, a population coefficient was calculated.  
+This allows comparisons that account for varying population densities.
+
+1. **Population Calculation**  
+   The total population of each district was obtained from demographic data.
+
+2. **Average Population**  
+   The average population across all districts was computed.
+
+3. **Coefficient Assignment**  
+   Each district was assigned a `population_coefficient` using the formula:
+
+  $$
+\text{Coefficient}_{\text{district}} = \frac{\text{Population}_{\text{district}}}{\text{Population}_{\text{average}}}
+$$
+
+This coefficient expresses how densely populated a district is relative to the city average. It serves as a scaling factor when evaluating metrics influenced by population size.
+
 #### Database Implementation
 To optimize performance, these calculations are performed directly in the database using PostGIS. The SQL script used to create and populate the table is located at `labels-yelnikova/creating_district_attributes.sql`. The results are stored in a persistent table named **`berlin_source_data.district_attributes`**, which contains the `district_id`, `area_sq_km`, and `area_coefficient`, eliminating the need for repeated calculations.
 
