@@ -188,6 +188,42 @@ This normalized structure allows multiple labels per neighborhood and avoids sch
 
 ---
 
+## Optional: Automation & Model-Assisted Labeling Ideas
+
+In addition to rule-based labeling, several automation approaches could support neighborhood labeling.
+
+**Spatial heuristics (PostGIS)**  
+Many neighborhood labels could be generated using spatial queries on existing datasets.  
+Examples include proximity-based metrics such as distance to parks, public transport stations, or healthcare services.
+
+Example approaches:
+- `ST_DWithin()` to detect amenities within walking distance
+- density calculations such as venues per km²
+- spatial joins between neighborhoods and amenity datasets
+
+**Composite neighborhood scores**  
+Multiple signals could be combined into composite indicators to simplify labeling.
+
+Examples:
+- `walkability_score` = supermarkets + pharmacies + transit access
+- `green_score` = parks + natural areas + low nightlife density
+- `family_score` = schools + playgrounds + kindergartens
+
+These scores could then be translated into labels (e.g. `#walkable`, `#family_services_access`).
+
+**Model-assisted clustering (future extension)**  
+Unsupervised learning techniques such as clustering could be used to identify emergent neighborhood types based on multiple features.
+
+Example workflow:
+1. Aggregate neighborhood-level features
+2. Normalize metrics (density, proximity)
+3. Apply clustering (e.g. K-Means or hierarchical clustering)
+4. Interpret clusters as neighborhood archetypes
+
+This could complement rule-based labels and reveal patterns not captured by predefined heuristics.
+
+---
+
 # Expected Outcome
 
 The neighborhood labeling layer will complement the existing district labeling framework by translating macro-scale district characteristics into **micro-scale neighborhood signals**.
