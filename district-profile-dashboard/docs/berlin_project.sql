@@ -1,13 +1,66 @@
-select df.*, 
-  dsd.district AS district_name,
-  dln.category AS features_group, 
-  dln.label AS area_features, 
-  dsd.geometry AS geometry
-from berlin_labels.district_features df
-left join berlin_labels.district_labels_new dln 
-on df.district_id = dln.district_id
-left join berlin_source_data.districts dsd
-on df.district_id = dsd.district_id;
+WITH num_hospitals AS (
+    SELECT SUM(hospital_count) AS total_hospitals
+    FROM berlin_labels.district_features
+),
+num_pharmacies AS (
+    SELECT SUM(pharmacy_count) AS total_pharmacies
+    FROM berlin_labels.district_features
+),
+num_bike_lanes AS (
+    SELECT SUM(bike_lane_count) AS total_bike_lanes
+    FROM berlin_labels.district_features
+),
+num_bus_stops AS (
+    SELECT SUM(bus_tram_stop_count) AS total_bus_tram_stops 
+    FROM berlin_labels.district_features
+),
+num_sbahn AS (
+    SELECT SUM(sbahn_station_count) AS total_sbahn_station
+    FROM berlin_labels.district_features
+),
+crime_latest_year AS (
+    SELECT SUM(total_crime_cases_latest_year) AS total_crime_latest_year
+    FROM berlin_labels.district_features
+),
+num_culture_places AS (
+    SELECT SUM(num_culture_places) AS total_culture_places
+    FROM berlin_labels.district_features
+),
+num_art_places AS (   -- ✅ NEW
+    SELECT SUM(num_art_places) AS total_art_places
+    FROM berlin_labels.district_features
+)
+
+SELECT 
+    f.district_id,
+    d.district,
+    f.hospital_count,
+    f.pharmacy_count,
+    f.bike_lane_count,
+    f.bus_tram_stop_count,
+    f.sbahn_station_count,
+    f.num_culture_places,
+    f.num_art_places,                 
+    f.total_crime_cases_latest_year,
+    num_hospitals.total_hospitals,
+    num_pharmacies.total_pharmacies,
+    num_bike_lanes.total_bike_lanes,
+    num_bus_stops.total_bus_tram_stops,
+    num_sbahn.total_sbahn_station,
+    num_culture_places.total_culture_places,
+    num_art_places.total_art_places,  
+    crime_latest_year.total_crime_latest_year
+FROM berlin_labels.district_features f
+LEFT JOIN berlin_source_data.districts d
+    ON f.district_id = d.district_id
+CROSS JOIN num_hospitals
+CROSS JOIN num_pharmacies
+CROSS JOIN num_bike_lanes
+CROSS JOIN num_bus_stops
+CROSS JOIN num_sbahn
+CROSS JOIN num_culture_places
+CROSS JOIN num_art_places     
+CROSS JOIN crime_latest_year;
 
 
 --------------------------------------------
