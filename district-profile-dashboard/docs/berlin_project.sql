@@ -1,213 +1,154 @@
-WITH num_hospitals AS (
-    SELECT SUM(hospital_count) AS total_hospitals
-    FROM berlin_labels.district_features
-),
-num_pharmacies AS (
-    SELECT SUM(pharmacy_count) AS total_pharmacies
-    FROM berlin_labels.district_features
-),
-num_bike_lanes AS (
-    SELECT SUM(bike_lane_count) AS total_bike_lanes
-    FROM berlin_labels.district_features
-),
-num_bus_stops AS (
-    SELECT SUM(bus_tram_stop_count) AS total_bus_tram_stops 
-    FROM berlin_labels.district_features
-),
-num_sbahn AS (
-    SELECT SUM(sbahn_station_count) AS total_sbahn_station
-    FROM berlin_labels.district_features
-),
-crime_latest_year AS (
-    SELECT SUM(total_crime_cases_latest_year) AS total_crime_latest_year
-    FROM berlin_labels.district_features
-),
-num_culture_places AS (
-    SELECT SUM(num_culture_places) AS total_culture_places
-    FROM berlin_labels.district_features
-),
-num_art_places AS (   -- ✅ NEW
-    SELECT SUM(num_art_places) AS total_art_places
-    FROM berlin_labels.district_features
-)
-
-SELECT 
+WITH base AS (
+SELECT
     f.district_id,
     d.district,
-    f.hospital_count,
-    f.pharmacy_count,
-    f.bike_lane_count,
-    f.bus_tram_stop_count,
-    f.sbahn_station_count,
-    f.num_culture_places,
-    f.num_art_places,                 
-    f.total_crime_cases_latest_year,
-    num_hospitals.total_hospitals,
-    num_pharmacies.total_pharmacies,
-    num_bike_lanes.total_bike_lanes,
-    num_bus_stops.total_bus_tram_stops,
-    num_sbahn.total_sbahn_station,
-    num_culture_places.total_culture_places,
-    num_art_places.total_art_places,  
-    crime_latest_year.total_crime_latest_year
+
+    -- Accessibility
+    (
+        f.bus_tram_stop_count +
+        f.uban_station_count +
+        f.sbahn_station_count +
+        f.bike_lane_count +
+        f.total_bike_lane_km
+    )::numeric AS accessibility_score,
+
+    -- Convenience
+    (
+        f.supermarket_count +
+        f.mall_count +
+        f.bank_count +
+        f.post_office_count +
+        f.restaurant_count +
+        f.cafe_count +
+        COALESCE(b.bakery_count, 0)
+    )::numeric AS convenience_score,
+
+    --  Healthcare
+    (
+        f.hospital_count +
+        f.pharmacy_count +
+        f.dental_office_count +
+        COALESCE(k.kindergartens_count, 0) +
+        f.total_primary_adult_score +
+        f.total_pediatric_score +
+        f.specialist_score_total
+    )::numeric AS healthcare_score,
+
+    -- Leisure
+    (
+        f.num_sport_clubs +
+        f.num_gyms +
+        f.num_pools +
+        f.num_culture_places +
+        f.num_art_places +
+        f.num_music_places +
+        f.evening_venue_count_9pm_11pm +
+        f.late_venue_count_after_11pm +
+        f.night_club_count +
+        f.bar_count
+    )::numeric AS leisure_score,
+
+    --  Safety
+    (
+        1.0 / (COALESCE(f.total_crime_cases_latest_year, 1) + 1)
+    )::numeric AS safety_score,
+
+    --  Housing
+    (
+        COALESCE(l.long_term_listing_count, 0) +
+        COALESCE(l.avg_rooms, 0) +
+        (1.0 / (COALESCE(l.avg_price_euro, 1) + 1))
+    )::numeric AS housing_score
+
 FROM berlin_labels.district_features f
+
 LEFT JOIN berlin_source_data.districts d
     ON f.district_id = d.district_id
-CROSS JOIN num_hospitals
-CROSS JOIN num_pharmacies
-CROSS JOIN num_bike_lanes
-CROSS JOIN num_bus_stops
-CROSS JOIN num_sbahn
-CROSS JOIN num_culture_places
-CROSS JOIN num_art_places     
-CROSS JOIN crime_latest_year;
 
+LEFT JOIN (
+    SELECT district_id, COUNT(DISTINCT id) AS kindergartens_count
+    FROM berlin_source_data.kindergartens
+    GROUP BY district_id
+) k ON f.district_id = k.district_id
 
---------------------------------------------
+LEFT JOIN (
+    SELECT district_id, COUNT(DISTINCT id) AS bakery_count
+    FROM berlin_source_data.bakeries
+    GROUP BY district_id
+) b ON f.district_id = b.district_id
 
-  WITH long_term_listings AS (
-  SELECT district_id,
-         COUNT(DISTINCT id) AS num_of_listings,
-         AVG(price_euro) AS avg_price
-  FROM long_term_listings
-  GROUP BY district_id
+LEFT JOIN (
+    SELECT
+        district_id,
+        COUNT(DISTINCT id) AS long_term_listing_count,
+        AVG(price_euro) AS avg_price_euro,
+        AVG(number_of_rooms) AS avg_rooms
+    FROM berlin_source_data.long_term_listings
+    GROUP BY district_id
+) l ON f.district_id = l.district_id
 ),
 
-food_markets AS (
-  SELECT district_id,
-         COUNT(DISTINCT id) AS num_of_food_markets
-  FROM food_markets
-  GROUP BY district_id
-),
+normalized AS (
+SELECT
+    district_id,
+    district,
 
-job_centers AS (
-  SELECT district_id,
-         COUNT(DISTINCT id) AS num_of_centers
-  FROM job_centers
-  GROUP BY district_id
-),
+    -- Normalize (force numeric)
+    (
+        100 * (accessibility_score - MIN(accessibility_score) OVER()) /
+        NULLIF(MAX(accessibility_score) OVER() - MIN(accessibility_score) OVER(), 0)
+    )::numeric AS accessibility_score,
 
-government_offices AS (
-  SELECT district_id,
-         COUNT(DISTINCT id) AS num_of_offices
-  FROM government_offices
-  GROUP BY district_id
-),
+    (
+        100 * (convenience_score - MIN(convenience_score) OVER()) /
+        NULLIF(MAX(convenience_score) OVER() - MIN(convenience_score) OVER(), 0)
+    )::numeric AS convenience_score,
 
-kindergartens AS (
-  SELECT district_id,
-         COUNT(DISTINCT id) AS num_of_kindergartens
-  FROM kindergartens
-  GROUP BY district_id
+    (
+        100 * (healthcare_score - MIN(healthcare_score) OVER()) /
+        NULLIF(MAX(healthcare_score) OVER() - MIN(healthcare_score) OVER(), 0)
+    )::numeric AS healthcare_score,
+
+    (
+        100 * (leisure_score - MIN(leisure_score) OVER()) /
+        NULLIF(MAX(leisure_score) OVER() - MIN(leisure_score) OVER(), 0)
+    )::numeric AS leisure_score,
+
+    (
+        100 * (safety_score - MIN(safety_score) OVER()) /
+        NULLIF(MAX(safety_score) OVER() - MIN(safety_score) OVER(), 0)
+    )::numeric AS safety_score,
+
+    (
+        100 * (housing_score - MIN(housing_score) OVER()) /
+        NULLIF(MAX(housing_score) OVER() - MIN(housing_score) OVER(), 0)
+    )::numeric AS housing_score
+
+FROM base
 )
 
-SELECT 
-  d.*,
-  l.num_of_listings,
-  l.avg_price,
-  fm.num_of_food_markets,
-  jc.num_of_centers,
-  go.num_of_offices,
-  kg.num_of_kindergartens
+SELECT
+    district_id,
+    district,
 
-FROM berlin_source_data.districts d
-LEFT JOIN long_term_listings l ON d.district_id = l.district_id
-LEFT JOIN food_markets fm ON d.district_id = fm.district_id
-LEFT JOIN job_centers jc ON d.district_id = jc.district_id
-LEFT JOIN government_offices go ON d.district_id = go.district_id
-LEFT JOIN kindergartens kg ON d.district_id = kg.district_id;
+    -- 
+    ROUND(accessibility_score, 1) AS accessibility_score,
+    ROUND(convenience_score, 1) AS convenience_score,
+    ROUND(healthcare_score, 1) AS healthcare_score,
+    ROUND(leisure_score, 1) AS leisure_score,
+    ROUND(safety_score, 1) AS safety_score,
+    ROUND(housing_score, 1) AS housing_score,
 
-----------------------------------------------------
+    ROUND(
+        (
+            COALESCE(accessibility_score, 0) +
+            COALESCE(convenience_score, 0) +
+            COALESCE(healthcare_score, 0) +
+            COALESCE(leisure_score, 0) +
+            COALESCE(safety_score, 0) +
+            COALESCE(housing_score, 0)
+        ) / 6
+    , 1) AS overall_livability_score
 
-SELECT 
-  district_id,
-  name AS listing_name,
-  latitude,
-  longitude
-  
-FROM long_term_listings
-
-UNION ALL
-
-SELECT 
-  district_id,
-  name AS market_name,
-  latitude,
-  longitude
- FROM food_markets
-
-UNION ALL
-
-SELECT 
-  district_id,
-  center_name AS center_name,
-  latitude,
-  longitude
-FROM job_centers
-
-UNION ALL
-
-SELECT 
-  district_id,
-  name AS office_name,
-  latitude,
-  longitude
-FROM government_offices
-
-UNION ALL
-
-SELECT 
-  district_id,
-  name AS kindergartens_name,
-  latitude,
-  longitude
-FROM kindergartens;
-
-
-SELECT 
-  district_id,
-  name AS place_name,
-  latitude,
-  longitude,
-  'listing' AS category
-FROM long_term_listings
-
-UNION ALL
-
-SELECT 
-  district_id,
-  name AS place_name,
-  latitude,
-  longitude,
-  'food_market' AS category
-FROM food_markets
-
-UNION ALL
-
-SELECT 
-  district_id,
-  center_name AS place_name,
-  latitude,
-  longitude,
-  'job_center' AS category
-FROM job_centers
-
-UNION ALL
-
-SELECT 
-  district_id,
-  name AS place_name,
-  latitude,
-  longitude,
-  'government_office' AS category
-FROM government_offices
-
-UNION ALL
-
-SELECT 
-  district_id,
-  name AS place_name,
-  latitude,
-  longitude,
-  'kindergarten' AS category
-FROM kindergartens;
+FROM normalized
+ORDER BY overall_livability_score DESC;
